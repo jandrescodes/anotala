@@ -24,6 +24,16 @@ test('opening a list stores it in "my lists"', async ({ page, request }) => {
     expect(entries[0]).toEqual({ slug, name: 'Cumpleaños' });
 });
 
+test('a list is remembered even when the authoritative load fails', async ({ page, request }) => {
+    const slug = await createList(request, 'Recién creada');
+
+    await page.route(`**/api/lists/${slug}`, (route) => route.abort());
+    await page.goto(`/l/${slug}`);
+
+    await expect(page.locator('#list-app p[role="alert"]')).toContainText('No se pudo cargar');
+    expect((await readEntries(page))[0]).toEqual({ slug, name: 'Recién creada' });
+});
+
 test('"quitar de mis listas" removes the entry locally and returns to the home', async ({ page, request }) => {
     const slug = await createList(request);
     await page.goto(`/l/${slug}`);

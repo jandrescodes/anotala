@@ -72,6 +72,11 @@ document.addEventListener('alpine:init', () => {
             this.initMenuSync();
             this.initDeleteDialogSync();
             this.initPurgeDialogSync();
+            // La vista solo se renderiza si la lista existe: se recuerda ya, para
+            // no perderla si el usuario sale o la carga falla antes de `load()`.
+            if (this.listName) {
+                this.rememberList();
+            }
             this.load();
         },
 
