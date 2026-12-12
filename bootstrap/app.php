@@ -3,6 +3,7 @@
 use App\Http\Middleware\Hsts;
 use App\Http\Middleware\NoIndex;
 use App\Http\Middleware\ReferrerPolicy;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->append(Hsts::class);
         $middleware->append(ReferrerPolicy::class);
+        $middleware->append(SecurityHeaders::class);
     })
     ->booted(function (): void {
         // Per-IP request limits (constitution 5). Generous ceilings for

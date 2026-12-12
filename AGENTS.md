@@ -131,7 +131,9 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
   lista borrada, slug inexistente o ruta desconocida son indistinguibles.
   También registra `App\Http\Middleware\Hsts` de forma global (`Strict-
 Transport-Security`, todas las respuestas) y `ReferrerPolicy` (`no-referrer`:
-  el slug viaja en la URL), aparte del alias `noindex` que solo aplica a
+  el slug viaja en la URL) y `SecurityHeaders` (`nosniff` y prohibir enmarcar con
+  `X-Frame-Options: DENY` y `frame-ancestors 'none'`; el hosting añade su propia
+  CSP `upgrade-insecure-requests` y ambas conviven), aparte del alias `noindex` que solo aplica a
   `/l/{slug}`. `config/cors.php` deja `allowed_origins` vacío a propósito: el
   frontend es same-origin y no debe haber CORS comodín en `api/*`. Todo
   `api/*` responde JSON aunque falte `Accept` (`shouldRenderJsonWhen`): sin
