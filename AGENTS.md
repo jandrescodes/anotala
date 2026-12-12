@@ -18,7 +18,7 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
 - Tests de navegador (capa de cliente): `pnpm exec playwright test`. `playwright.config.js`
   levanta su propio server (`pnpm run build` + `migrate:fresh` + `serve` con
   `APP_ENV=testing`, puerto 8199). Requisito: `.env.testing` debe fijar
-  `SESSION_DRIVER=cookie` — el saneamiento de T0 borró la tabla `sessions`, así
+  `SESSION_DRIVER=cookie` — el saneamiento inicial borró la tabla `sessions`, así
   que con el driver `database` por defecto el server HTTP responde 500 y el
   `webServer` de Playwright hace timeout (Pest no lo detecta: no toca sesión).
   El `webServer` arranca con `E2E_RELAXED_LIMITS=1`: el `php artisan serve` es
@@ -104,7 +104,7 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
   `resources/js/home.js` (glue de la home, `@vite` solo ahí),
   `resources/js/list.js` (Alpine, versión pineada, global: estado, CRUD de
   ítems y ajustes de la lista), `resources/js/list/` (el resto del componente:
-  helpers puros `storage.js`, `items.js`, `messages.js` y fragmentos por tema
+  helpers puros `compose.js`, `storage.js`, `items.js`, `messages.js` y fragmentos por tema
   `overlays.js`, `share.js`, `polling.js`, `suggestions.js`, `ordering.js`;
   no son entradas de Vite),
   `resources/js/throttle.js` (texto del 429 de listas en minutos, lo importan
@@ -122,12 +122,12 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
   build falle. `offline.blade.php` queda aparte (standalone, ver Reglas) y su
   cambio exige subir `CACHE_VERSION` de `sw.js`. Un 429 de escritura lo
   traduce `writeError` en `list.js` (usa `Retry-After`).
-- `.github/workflows/ci.yml` (tests, Pint y audit de dependencias en push/PR a `main`),
+- `.github/workflows/ci.yml` (tests, Pint, análisis estático, audit de dependencias y compilación del front con pnpm en push/PR a `main`),
   `.github/workflows/deploy.yml` (deploy a Hostinger por `rsync` sobre SSH;
   release publicado o `workflow_dispatch`); `.env.production.example`
 - `bootstrap/app.php`: render de excepciones. Todo `NotFoundHttpException` en
   `api/*` (o que espera JSON) responde `404 {"message":"Not Found"}` uniforme —
-  lista borrada, slug inexistente o ruta desconocida son indistinguibles (RF-4).
+  lista borrada, slug inexistente o ruta desconocida son indistinguibles.
   También registra `App\Http\Middleware\Hsts` de forma global (`Strict-
 Transport-Security`, todas las respuestas) y `ReferrerPolicy` (`no-referrer`:
   el slug viaja en la URL), aparte del alias `noindex` que solo aplica a

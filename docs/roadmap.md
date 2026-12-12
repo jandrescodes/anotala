@@ -56,7 +56,7 @@
   alineados con las plantillas SDD. 158 Pest + 39 Playwright.
 
 - **Audit en el CI y monitor sobre `/up`** — job `audit` en `ci.yml`
-  (`composer audit --locked` y `npm audit --omit=dev`; el audit completo de npm
+  (`composer audit --locked` y `pnpm audit --prod`; el audit completo de pnpm
   falla hoy por advisories en dependencias de desarrollo: `concurrently` y
   `follow-redirects`) y sección "Monitoreo externo" en `docs/deploy.md`. Sin
   spec ni release propio. Pendiente manual: dar de alta el monitor.

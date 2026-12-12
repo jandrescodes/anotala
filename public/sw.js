@@ -1,5 +1,5 @@
 /**
- * Service worker — app shell para la PWA (RF-26, RF-29).
+ * Service worker — app shell para la PWA.
  *
  * - install: precachea el shell estático + los assets compilados por Vite
  *   (nombres con hash: se leen de /build/manifest.json en tiempo de instalación).
@@ -7,7 +7,7 @@
  * - fetch:
  *     · /api/*            → solo red, nunca cache (los datos siempre frescos).
  *     · navegación (HTML) → red primero; si falla, la copia en cache y si no
- *       existe, la página /offline (primer arranque sin red, RF-29).
+ *       existe, la página /offline (primer arranque sin red).
  *     · estáticos         → cache primero; si no está, red. Solo se guardan el
  *       shell y /build/*: cualquier otro GET same-origin queda sin cachear
  *       (no se revalida: lo que cambia se renueva subiendo CACHE_VERSION).

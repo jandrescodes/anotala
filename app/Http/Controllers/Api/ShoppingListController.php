@@ -33,7 +33,7 @@ class ShoppingListController extends Controller
 
     /**
      * Show a list with its items, server-ordered: not purchased first, then
-     * purchased; each group by creation date ascending.
+     * purchased; each group by `position`.
      */
     public function show(ShoppingList $list): JsonResponse
     {
@@ -53,8 +53,8 @@ class ShoppingListController extends Controller
     }
 
     /**
-     * Rename a list or change its currency, keeping its slug and bumping the
-     * version counter through the locked versioned-write helper.
+     * Rename a list or change its currency or budget, keeping its slug and
+     * bumping the version counter through the locked versioned-write helper.
      */
     public function update(UpdateListRequest $request, ShoppingList $list): JsonResponse
     {
