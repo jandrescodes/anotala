@@ -41,7 +41,8 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
 - Assets: `pnpm run build`
 
 > `laravel/pint` queda en `<=1.30.4` (`ignore` en `.github/dependabot.yml`): desde 1.30.5
-> exige PHP 8.3. Retirar la regla al subir de PHP.
+> exige PHP 8.3. Retirar la regla al subir de PHP. Por lo mismo, `composer.json` ignora
+> el advisory PKSA-dsy9-9bhh-pkx6 de Pint (arreglado en 1.32.2): quitarlo en ese momento.
 
 > PHP 8.2 (XAMPP) fija el techo: Pest 4 y `pest-plugin-browser` exigen 8.3+, así
 > que los tests de navegador van con Playwright directo, no dentro de Pest.
