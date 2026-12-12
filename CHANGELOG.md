@@ -16,10 +16,38 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   versión y `pnpm-lock.yaml` reemplaza a `package-lock.json`. El CI, el deploy
   y los tests de navegador usan pnpm. Las dependencias siguen con versión
   exacta.
+- **CI y deploy con Node 26.** Sube de Node 20 (fuera de soporte) a Node 26
+  LTS y `actions/setup-node` a 7.2.0. El CI gana el job `Build`, que compila el
+  front con pnpm en cada push: antes esa compilación solo corría dentro del
+  deploy.
+- **Script `dev` de Composer.** Usa pnpm y ya no lanza el listener de colas,
+  que el proyecto no usa.
+- **Documentación alineada.** Sin referencias a requisitos ni tareas en
+  `AGENTS.md` ni en el service worker, `pnpm exec` en la constitución, el cron
+  de hPanel reflejado en `docs/deploy.md` y el rsync manual con las mismas
+  exclusiones que el workflow.
+
+### Corregido
+
+- **«Mis listas» no perdía listas recién abiertas.** Una lista creada,
+  duplicada o abierta por enlace se guarda al abrirla, sin esperar a la carga:
+  antes no quedaba guardada si el usuario salía antes de que cargara o si la
+  carga fallaba.
 
 ### Seguridad
 
-- `concurrently` sube a 9.2.5 y cierra el aviso de `shell-quote`.
+- **Sin enmarcado ni «sniffing».** Todas las respuestas llevan
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y
+  `Content-Security-Policy: frame-ancestors 'none'`: la lista, que incluye
+  «Eliminar lista», ya no se puede incrustar en un iframe de otro sitio.
+- **Dependencias.** `concurrently` sube a 9.2.5 y cierra el aviso de
+  `shell-quote`; `guzzlehttp/guzzle` 7.18.0, `laravel/framework` 12.77.0,
+  `league/commonmark` 2.10.12 y `nesbot/carbon` 3.15.2 cierran los avisos de
+  `composer audit`.
+- **Aviso ignorado a propósito.** `laravel/pint` queda en 1.30.4: su
+  corrección (1.32.2, escritura de archivos fuera del proyecto) exige PHP 8.3.
+  Es una herramienta de desarrollo que no se despliega, y el aviso
+  `PKSA-dsy9-9bhh-pkx6` se ignora en `composer.json` hasta subir de PHP.
 
 ## [1.8.0] - 2026-12-08
 

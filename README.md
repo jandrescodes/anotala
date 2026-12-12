@@ -47,7 +47,8 @@ la **única llave de acceso**: no hay registro, login ni contraseñas.
 - **Mobile-first y responsive.** Diseñada primero para celular (targets
   táctiles de 44px, contraste AA) y adaptada a desktop con una card centrada.
 - **Endurecida.** Slug de 128 bits como única llave, sin CORS comodín,
-  `Referrer-Policy: no-referrer`, HSTS y límites de tasa por IP.
+  `Referrer-Policy: no-referrer`, HSTS, sin enmarcado (`frame-ancestors 'none'`)
+  y límites de tasa por IP.
 - **Hosting compartido.** Sin colas, schedulers ni procesos persistentes:
   corre en un plan de hosting compartido estándar.
 
@@ -67,7 +68,7 @@ la **única llave de acceso**: no hay registro, login ni contraseñas.
 - PHP **8.2**
 - MySQL
 - Composer
-- Node.js con **pnpm** (se activa con `corepack enable pnpm`; la versión la fija `packageManager`)
+- Node.js 26 (LTS) con **pnpm** (se activa con `corepack enable pnpm`; la versión la fija `packageManager`)
 
 ## Instalación
 
