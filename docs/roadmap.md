@@ -164,9 +164,10 @@ persistentes.
 - **Versión del próximo release** — `[Sin publicar]` (1.9.0) trae el logo
   nuevo, pnpm, Node 26 con el job `Build` en el CI, las cabeceras `nosniff` y
   anti-enmarcado, el arreglo de «Mis listas» y las dependencias sin avisos. El
-  job `deploy` con pnpm se estrena en ese release. Pendientes antes de
-  publicarlo: diagnosticar la IP real detrás del CDN (`trustProxies`) y dar de
-  alta el monitor de `/up`.
+  job `deploy` con pnpm se estrena en ese release. Pendiente antes de
+  publicarlo: dar de alta el monitor de `/up`. La IP real detrás del CDN se
+  verificó en producción (2026-12-12): `REMOTE_ADDR` ya es la del visitante, así
+  que no hace falta configurar `trustProxies`.
 - **Subir de PHP 8.2** — PHP 8.2 pierde el soporte de seguridad el 31-dic-2026
   y Laravel 12 recibe parches hasta el 24-feb-2027. Exige cambiar antes la
   constitución y hacer una spec; liberaría el pin de Pint (y quitar el aviso

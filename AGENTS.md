@@ -135,7 +135,10 @@ Transport-Security`, todas las respuestas) y `ReferrerPolicy` (`no-referrer`:
   `X-Frame-Options: DENY` y `frame-ancestors 'none'`; el hosting añade su propia
   CSP `upgrade-insecure-requests` y ambas conviven), aparte del alias `noindex` que solo aplica a
   `/l/{slug}`. `config/cors.php` deja `allowed_origins` vacío a propósito: el
-  frontend es same-origin y no debe haber CORS comodín en `api/*`. Todo
+  frontend es same-origin y no debe haber CORS comodín en `api/*`. Detrás del CDN
+  de Hostinger `REMOTE_ADDR` ya es la IP del visitante (medido en producción):
+  no se configura `trustProxies`, y confiar en `*` permitiría falsificar
+  `X-Forwarded-For` para saltarse los límites por IP. Todo
   `api/*` responde JSON aunque falte `Accept` (`shouldRenderJsonWhen`): sin
   eso, un 422 sería un `302` a HTML.
 
