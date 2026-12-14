@@ -555,3 +555,116 @@ for (const scheme of ['light', 'dark']) {
         }
     });
 }
+
+// Inline field errors: each visible error, in both schemes and both widths,
+// with no axe violation (contrast included).
+
+const FIELD_ERROR_STATES = [
+    {
+        name: 'rename list, empty',
+        error: '#rename-error',
+        run: async (page) => {
+            await page.click('#list-menu-button');
+            await page.click('#list-menu >> text=Renombrar');
+            await page.fill('#rename-input', '');
+            await page.press('#rename-input', 'Enter');
+        },
+    },
+    {
+        name: 'currency, empty',
+        error: '#currency-error',
+        run: async (page) => {
+            await page.click('#list-menu-button');
+            await page.click('#list-menu >> text=Moneda');
+            await page.fill('#currency-input', '');
+            await page.press('#currency-input', 'Enter');
+        },
+    },
+    {
+        name: 'budget, real 422',
+        error: '#budget-error',
+        run: async (page) => {
+            await page.click('#list-menu-button');
+            await page.click('#list-menu >> text=Presupuesto');
+            await page.fill('#budget-input', 'mucho');
+            await page.press('#budget-input', 'Enter');
+        },
+    },
+    {
+        name: 'new item, empty name',
+        error: '#new-item-error',
+        run: async (page) => {
+            await page.press('#new-item', 'Enter');
+        },
+    },
+    {
+        name: 'new item, real 422 on the price',
+        error: '#new-price-error',
+        run: async (page) => {
+            await page.fill('#new-item', 'Café');
+            await page.fill('#new-price', 'mucho');
+            await page.press('#new-price', 'Enter');
+        },
+    },
+    {
+        name: 'row name, empty',
+        error: '[id^="item-error-name-"]',
+        run: async (page) => {
+            await page.getByRole('button', { name: 'Editar Leche' }).click();
+            await page.getByLabel('Nombre de Leche', { exact: true }).fill('');
+            await page.getByLabel('Nombre de Leche', { exact: true }).press('Enter');
+        },
+    },
+    {
+        name: 'row quantity, simulated 422',
+        error: '[id^="item-error-quantity-"]',
+        run: async (page) => {
+            await page.route('**/api/lists/*/items/*', (route) => route.request().method() === 'PATCH'
+                ? route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ message: 'x', errors: { quantity: ['La cantidad no es válida.'] } }) })
+                : route.continue());
+            await page.getByRole('button', { name: 'Editar la cantidad de Pan' }).click();
+            await page.getByLabel('Cantidad de Pan', { exact: true }).fill('x');
+            await page.getByLabel('Cantidad de Pan', { exact: true }).press('Enter');
+        },
+    },
+    {
+        name: 'row price, real 422',
+        error: '[id^="item-error-price-"]',
+        run: async (page) => {
+            const leche = page.locator('#client-item-list li[data-item-id]', { hasText: 'Leche' });
+            await leche.locator('button.item-price').click();
+            await leche.locator('input[id^="price-"]').fill('mucho');
+            await leche.locator('input[id^="price-"]').press('Enter');
+        },
+    },
+];
+
+for (const scheme of ['light', 'dark']) {
+    test.describe(`axe with inline field errors in ${scheme}`, () => {
+        test.use({ colorScheme: scheme });
+
+        for (const vp of VIEWPORTS) {
+            for (const state of FIELD_ERROR_STATES) {
+                test(`${state.name} at ${vp.name}`, async ({ page, request }) => {
+                    await page.setViewportSize({ width: vp.width, height: vp.height });
+                    const slug = await seededList(request);
+                    await openList(page, slug);
+
+                    await state.run(page);
+                    // Each row has its own hidden error: only the one of the edited row shows.
+                    await expect(page.locator(`${state.error}:visible`)).toHaveCount(1);
+                    await expectNoViolations(page);
+                });
+            }
+
+            test(`home, empty name at ${vp.name}`, async ({ page }) => {
+                await page.setViewportSize({ width: vp.width, height: vp.height });
+                await page.goto('/');
+                await page.getByRole('button', { name: 'Crear' }).click();
+
+                await expect(page.locator('#list-name-error')).toBeVisible();
+                await expectNoViolations(page);
+            });
+        }
+    });
+}
