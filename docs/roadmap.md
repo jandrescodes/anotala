@@ -140,7 +140,10 @@
 
 ## Siguiente 🔜
 
-Sin feature en curso.
+- **Validaciones de formularios** — en curso (T0-T6 de T15): avisos en línea
+  junto al campo en la vista de lista (renombrar, moneda, presupuesto y alta de
+  ítem); faltan los editores de la fila, la home y el cierre.
+  → `specs/010-validaciones-de-formularios/`
 
 ## Backlog / ideas 💡
 
@@ -157,10 +160,6 @@ persistentes.
   falta la imagen social (1280×640), insignias de CI y licencia, capturas en
   claro y oscuro, solo las funciones que existen y la tabla de comandos con
   pnpm. El nombre del proyecto puede cambiar los textos.
-- **Validaciones de formularios** — auditar dónde falta un aviso en línea
-  (renombrar, moneda, presupuesto): el servidor ya valida con Form Requests y la
-  home avisa con el nombre vacío. Solo merece spec si la auditoría encuentra
-  huecos reales.
 - **Versión del próximo release** — `[Sin publicar]` (1.9.0) trae el logo
   nuevo, pnpm, Node 26 con el job `Build` en el CI, las cabeceras `nosniff` y
   anti-enmarcado, el arreglo de «Mis listas» y las dependencias sin avisos. El
