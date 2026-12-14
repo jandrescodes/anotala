@@ -85,7 +85,7 @@ y una línea "Done when:" verificable. Derivadas de `plan.md`; los RF salen de
 
 ## Editores de la fila
 
-- [ ] T7. Nombre y cantidad de la fila: `commitEdit` deja el editor abierto hasta
+- [x] T7. Nombre y cantidad de la fila: `commitEdit` deja el editor abierto hasta
       el éxito, nombre vacío con «El nombre no puede quedar vacío.» sin petición,
       422 con campo → error en línea con borrador conservado, 422 sin campo →
       cierra y solo el aviso global; contenedor de errores en la fila 3 del grid;
@@ -95,7 +95,7 @@ y una línea "Done when:" verificable. Derivadas de `plan.md`; los RF salen de
       Done when: el e2e comprueba cada caso (vacío, 422 simulado, blur sin envío,
       Enter reenvía, Escape restaura, dos filas con errores a la vez, nombre
       accesible con `getByLabel`), y la suite completa en verde.
-- [ ] T8. Precio de la fila: `commitEditPrice` cierra solo al éxito, 422 real
+- [x] T8. Precio de la fila: `commitEditPrice` cierra solo al éxito, 422 real
       («mucho») en línea con el editor abierto y el borrador, `commitPriceOnFocusOut`
       no envía con error, Escape restaura, y precio vacío sigue borrándolo sin
       error. Se autoriza ajustar `list-price.spec.js:142-152` solo en lo que
@@ -106,38 +106,38 @@ y una línea "Done when:" verificable. Derivadas de `plan.md`; los RF salen de
 
 ## Sincronización, foco y envíos
 
-- [ ] T9. Sync: `polling.js` poda `fieldErrors` de ítems que ya no existen y
+- [x] T9. Sync: `polling.js` poda `fieldErrors` de ítems que ya no existen y
       conserva editor, borrador y error de un ítem que cambia. (RF-22, RF-23)
       Done when: dos e2e: un sync con cambios en un ítem con error mantiene editor,
       borrador y error; un sync que lo borra o limpia quita el editor y su error;
       suite en verde.
-- [ ] T10. Foco y visibilidad: `focusFirstError` y un parámetro `explicit` en los
+- [x] T10. Foco y visibilidad: `focusFirstError` y un parámetro `explicit` en los
       métodos de escritura (Enter y botón → `true`, `focusout` → `false`), con
       `scrollIntoView({ block: 'nearest' })` del error. (RF-10, RF-11, RF-38)
       Done when: el e2e comprueba que tras Enter el foco va al primer campo con
       error, que tras un `focusout` rechazado el foco no se mueve del control
       destino, y que el error entra en el viewport en 375×500 px; suite en verde.
-- [ ] T11. Envío en vuelo: `guarded` aplicado a renombrar, moneda, presupuesto,
+- [x] T11. Envío en vuelo: `guarded` aplicado a renombrar, moneda, presupuesto,
       alta y los editores de la fila. (RF-27)
       Done when: un e2e que pulsa Enter dos veces seguidas con la respuesta
       retardada registra una sola petición por formulario; suite en verde.
 
 ## Home y shell
 
-- [ ] T12. Home: `home.js` con `invalid`, `errors.name[0]` del 422 y mensajes
+- [x] T12. Home: `home.js` con `invalid`, `errors.name[0]` del 422 y mensajes
       actuales para 429, red y 5xx; `home.blade.php` con `::aria-invalid`,
       `::aria-describedby` y `<x-field-error alert id="list-name-error">`.
       (RF-30, RF-31, RF-32)
       Done when: `home.spec.js` comprueba nombre vacío con `role="alert"` y
       `aria-invalid`, un 422 simulado con `errors.name` en línea, y que 429, red y
       500 no marcan `aria-invalid`; suite en verde.
-- [ ] T13. Shell: `CACHE_VERSION` a `v9` en `public/sw.js` y el test
+- [x] T13. Shell: `CACHE_VERSION` a `v9` en `public/sw.js` y el test
       `ServiceWorkerTest` actualizado. (RF-33)
       Done when: `php artisan test --filter=ServiceWorkerTest` pasa con `v9`.
 
 ## Regresión y accesibilidad
 
-- [ ] T14. Compatibilidad: el aviso global conserva texto y aspecto con un 422 de
+- [x] T14. Compatibilidad: el aviso global conserva texto y aspecto con un 422 de
       campo y es el único anuncio de la lista; los textos de `lang/es` y los
       códigos de la API no cambian; un test de marcado en Pest comprueba
       `novalidate` en renombrar, moneda y alta, los `id` de los errores y que el
@@ -145,28 +145,28 @@ y una línea "Done when:" verificable. Derivadas de `plan.md`; los RF salen de
       Done when: Pest pasa con el test nuevo, un e2e comprueba que
       `#list-app p[role="alert"]` tiene una sola coincidencia con un error en
       línea visible, y los tests de Form Requests existentes no cambian.
-- [ ] T15. axe: en `dark-mode.spec.js`, cada campo con error visible, en claro y
+- [x] T15. axe: en `dark-mode.spec.js`, cada campo con error visible, en claro y
       en oscuro, a 375 y 1280 px; fila de color en `docs/ui-guidelines.md` para
       el error de campo. (RF-36, RF-37)
       Done when: axe sin violaciones en cada estado y la suite en verde.
 
 ## Cierre de la feature
 
-- [ ] Suite completa en verde sin cambios pendientes: `php artisan test`,
+- [x] Suite completa en verde sin cambios pendientes: `php artisan test`,
       `pnpm exec playwright test`, `vendor/bin/pint --test` y
       `vendor/bin/phpstan analyse`, con los conteos registrados.
-- [ ] Pruebas de mutación del bloque: romper el `aria-describedby` de un campo,
+- [x] Pruebas de mutación del bloque: romper el `aria-describedby` de un campo,
       dejar que `commitEdit` cierre antes de la respuesta y enfocar tras un
       `focusout` hacen fallar su e2e y quedan revertidas.
-- [ ] Validación SDD: ejecutar `/sdd:validate` para generar `validation.md`,
+- [x] Validación SDD: ejecutar `/sdd:validate` para generar `validation.md`,
       recorrer RF-1 a RF-38 y emitir el veredicto.
-- [ ] `docs/roadmap.md`: mover la feature de «Siguiente 🔜»/backlog a «Hecho ✅»
+- [x] `docs/roadmap.md`: mover la feature de «Siguiente 🔜»/backlog a «Hecho ✅»
       con enlace a la carpeta (lo hace `/sdd:validate`).
-- [ ] `AGENTS.md`: documentar el error en línea (ids reservados `#rename-error`,
+- [x] `AGENTS.md`: documentar el error en línea (ids reservados `#rename-error`,
       `#currency-error`, `#budget-error`, `#new-item-error`, `#new-quantity-error`,
       `#new-price-error`, `#added-by-error`, `#item-error-*`, `#list-name-error`)
       y actualizar «la próxima feature es `010`» a `011`.
-- [ ] `CHANGELOG.md`: entrada de los errores en línea en `[Sin publicar]` (1.9.0).
+- [x] `CHANGELOG.md`: entrada de los errores en línea en `[Sin publicar]` (1.9.0).
 
 ## Cobertura RF → tarea
 
