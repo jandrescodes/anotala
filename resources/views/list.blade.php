@@ -377,13 +377,20 @@
                          outside the page) commits. --}}
                     <div x-show="item.editing" x-on:focusout="commitEditOnFocusOut($event, item)"
                         class="col-span-2 col-start-2 row-start-1 flex min-w-0 flex-col gap-2 py-1 sm:flex-row">
-                        <input data-edit-field="name" x-model="item.draftName" type="text" maxlength="100"
-                            x-on:keydown.enter.prevent="commitEdit(item)" x-on:keydown.escape="item.editing = false"
+                        <label :for="'name-' + item.id" class="sr-only" x-text="'Nombre de ' + item.name"></label>
+                        <input data-edit-field="name" :id="'name-' + item.id" x-model="item.draftName" type="text" maxlength="100"
+                            x-on:input="clearFieldError('item:' + item.id + ':name')"
+                            :aria-invalid="!!fieldError('item:' + item.id + ':name')"
+                            :aria-describedby="fieldError('item:' + item.id + ':name') ? 'item-error-name-' + item.id : null"
+                            x-on:keydown.enter.prevent="commitEdit(item)" x-on:keydown.escape="cancelEdit(item)"
                             class="min-w-0 flex-1 rounded border border-gray-300 px-2 py-1 text-base dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400">
                         <label :for="'quantity-' + item.id" class="sr-only" x-text="'Cantidad de ' + item.name"></label>
                         <input data-edit-field="quantity" :id="'quantity-' + item.id" x-model="item.draftQuantity"
                             type="text" maxlength="50" autocomplete="off"
-                            x-on:keydown.enter.prevent="commitEdit(item)" x-on:keydown.escape="item.editing = false"
+                            x-on:input="clearFieldError('item:' + item.id + ':quantity')"
+                            :aria-invalid="!!fieldError('item:' + item.id + ':quantity')"
+                            :aria-describedby="fieldError('item:' + item.id + ':quantity') ? 'item-error-quantity-' + item.id : null"
+                            x-on:keydown.enter.prevent="commitEdit(item)" x-on:keydown.escape="cancelEdit(item)"
                             class="w-full rounded border border-gray-300 px-2 py-1 text-base sm:w-24 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400">
                     </div>
                     {{-- Precio en la fila: el monto cuando existe, un "+" discreto
@@ -407,7 +414,10 @@
                             <label :for="'price-' + item.id" class="sr-only" x-text="'Precio de ' + item.name"></label>
                             <input :id="'price-' + item.id" x-model="item.draftPrice" type="text" inputmode="decimal"
                                 maxlength="11" autocomplete="off" x-on:keydown.enter.prevent="commitEditPrice(item)"
-                                x-on:keydown.escape="item.editingPrice = false"
+                                x-on:input="clearFieldError('item:' + item.id + ':price')"
+                                :aria-invalid="!!fieldError('item:' + item.id + ':price')"
+                                :aria-describedby="fieldError('item:' + item.id + ':price') ? 'item-error-price-' + item.id : null"
+                                x-on:keydown.escape="cancelEditPrice(item)"
                                 class="w-24 min-w-0 rounded border border-gray-300 px-2 py-1 text-right text-sm tabular-nums focus:border-blue-500 focus:outline-2 focus:outline-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400">
                             <button type="button" x-show="item.price != null" x-on:mousedown.prevent
                                 x-on:click="clearPrice(item)"
@@ -428,6 +438,13 @@
                             class="item-quantity relative rounded-lg bg-gray-100 px-2 py-1 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] hover:text-blue-700 dark:hover:text-blue-300 focus-visible:outline-2 focus-visible:outline-blue-500"></span>
                         <span x-show="item.added_by" x-text="item.added_by"
                             class="text-gray-500 dark:text-gray-400"></span>
+                    </div>
+                    {{-- Errores en línea de los editores de la fila: fuera del
+                         editor, en la fila 3, para que no estiren su layout. --}}
+                    <div class="col-span-3 col-start-2 row-start-3">
+                        <x-field-error key="'item:' + item.id + ':name'" ::id="'item-error-name-' + item.id" />
+                        <x-field-error key="'item:' + item.id + ':quantity'" ::id="'item-error-quantity-' + item.id" />
+                        <x-field-error key="'item:' + item.id + ':price'" ::id="'item-error-price-' + item.id" />
                     </div>
                     <div class="col-start-4 row-start-1 -mr-3 flex items-center">
                         <button type="button" x-sort:handle x-show="!item.is_purchased && pendingCount > 1"

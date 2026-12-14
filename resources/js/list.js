@@ -12,6 +12,14 @@ import { suggestionsMixin } from './list/suggestions.js';
 import { orderingMixin } from './list/ordering.js';
 import { validationMixin } from './list/validation.js';
 
+// Campos del alta en orden de pantalla: [clave de fieldErrors, id del input].
+const ADD_ITEM_FIELDS = [
+    ['newName', 'new-item'],
+    ['newQuantity', 'new-quantity'],
+    ['newPrice', 'new-price'],
+    ['newAuthor', 'added-by'],
+];
+
 // Lógica de la vista de lista (componente de Alpine). Todo contenido del
 // usuario se pinta con x-text (nunca x-html); añadir, editar, marcar y borrar
 // esperan la respuesta de la API antes de tocar la vista (sin UI optimista) y
@@ -217,7 +225,13 @@ document.addEventListener('alpine:init', () => {
             this.items = orderItems(this.items);
         },
 
-        async addItem(event) {
+        // Un segundo envío del mismo formulario con el primero en vuelo no hace nada
+        // (Enter dos veces seguidas, doble toque): `guarded` lo descarta.
+        addItem(event) {
+            return this.guarded('add', () => this.sendNewItem(event));
+        },
+
+        async sendNewItem(event) {
             const input = event.target.elements.name;
             const priceInput = event.target.elements.price;
             const quantityInput = event.target.elements.quantity;
@@ -225,6 +239,7 @@ document.addEventListener('alpine:init', () => {
 
             if (!name) {
                 this.setFieldErrors({ newName: 'Escribe el nombre del ítem.' });
+                this.focusFirstError(ADD_ITEM_FIELDS);
 
                 return;
             }
@@ -278,6 +293,7 @@ document.addEventListener('alpine:init', () => {
                     price: 'newPrice',
                     added_by: 'newAuthor',
                 });
+                this.focusFirstError(ADD_ITEM_FIELDS);
                 this.error = e.status === 422
                     ? 'No se pudo agregar el ítem. Revisa el nombre, la cantidad, el precio o el límite de la lista.'
                     : this.writeError(e, 'No se pudo agregar el ítem.');
@@ -297,16 +313,34 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        // Claves de los errores en línea del editor de nombre y cantidad; el del
+        // precio tiene el suyo, así los editores de una fila no se pisan.
+        rowEditKeys(id) {
+            return [`item:${id}:name`, `item:${id}:quantity`];
+        },
+
         startEdit(item) {
+            this.rowEditKeys(item.id).forEach((key) => this.clearFieldError(key));
             item.draftName = item.name;
             // `?? ''` — x-model on null would write the literal "null".
             item.draftQuantity = item.quantity ?? '';
             item.editing = true;
         },
 
+        // Escape: vuelve al último valor guardado y quita el error.
+        cancelEdit(item) {
+            this.rowEditKeys(item.id).forEach((key) => this.clearFieldError(key));
+            item.draftName = item.name;
+            item.draftQuantity = item.quantity ?? '';
+            item.editing = false;
+        },
+
         // Clicking from one edit field to its sibling must not close the row.
         commitEditOnFocusOut(event, item) {
-            if (event.currentTarget.contains(event.relatedTarget)) {
+            // `currentTarget` es null cuando corre el `setTimeout`: se captura antes.
+            const editor = event.currentTarget;
+
+            if (editor.contains(event.relatedTarget)) {
                 return;
             }
 
@@ -314,28 +348,48 @@ document.addEventListener('alpine:init', () => {
             // focus transfer. Defer the decision until the new active element
             // is available, so moving between the two editors stays in place.
             setTimeout(() => {
-                if (event.currentTarget.contains(document.activeElement)) {
+                if (editor.contains(document.activeElement)) {
                     return;
                 }
 
-                this.commitEdit(item);
+                // Con un error en línea el borrador solo se reenvía con Enter.
+                if (this.rowEditKeys(item.id).some((key) => this.fieldError(key))) {
+                    return;
+                }
+
+                this.commitEdit(item, false);
             }, 0);
         },
 
-        async commitEdit(item) {
+        commitEdit(item, explicit = true) {
+            return this.guarded(`item:${item.id}:edit`, () => this.sendRowEdit(item, explicit));
+        },
+
+        async sendRowEdit(item, explicit) {
             if (!item.editing) {
                 return;
             }
 
+            const [nameKey, quantityKey] = this.rowEditKeys(item.id);
+            const fields = [[nameKey, `name-${item.id}`], [quantityKey, `quantity-${item.id}`]];
             const name = item.draftName.trim();
             const quantity = (item.draftQuantity ?? '').trim();
-            item.editing = false;
+
+            // Cada envío parte limpio: un rechazo nuevo no hereda mensajes viejos.
+            this.clearFieldError(nameKey);
+            this.clearFieldError(quantityKey);
+
+            if (!name) {
+                this.setFieldErrors({ [nameKey]: 'El nombre no puede quedar vacío.' });
+                this.focusFirstError(fields, explicit);
+
+                return;
+            }
 
             const payload = {};
 
-            // A blank name is never sent (the row keeps the one it has); a
-            // blank quantity is — the server stores it as "no quantity".
-            if (name && name !== item.name) {
+            // A blank quantity is sent — the server stores it as "no quantity".
+            if (name !== item.name) {
                 payload.name = name;
             }
 
@@ -344,11 +398,15 @@ document.addEventListener('alpine:init', () => {
             }
 
             if (Object.keys(payload).length === 0) {
+                item.editing = false;
+
                 return; // nothing changed: close the editor and write nothing
             }
 
             try {
-                // Only the changed fields go in the payload.
+                // Only the changed fields go in the payload. The editor stays
+                // open until the server accepts it: `upsert` replaces the item
+                // with a closed one.
                 const updated = await this.request(`/api/lists/${this.slug}/items/${item.id}`, {
                     method: 'PATCH',
                     body: JSON.stringify(payload),
@@ -356,6 +414,19 @@ document.addEventListener('alpine:init', () => {
                 this.upsert(updated);
                 this.error = '';
             } catch (e) {
+                const kept = this.rejectWithFields(e, { name: nameKey, quantity: quantityKey });
+
+                if (kept) {
+                    this.focusFirstError(fields, explicit);
+                }
+
+                // Un sync puede haber reemplazado el objeto mientras iba la petición.
+                const current = this.items.find((candidate) => candidate.id === item.id);
+
+                if (!kept && current) {
+                    current.editing = false;
+                }
+
                 this.error = this.writeError(e, 'No se pudo guardar el cambio.');
             }
         },
@@ -371,19 +442,24 @@ document.addEventListener('alpine:init', () => {
         },
 
         startEditPrice(item) {
+            this.clearFieldError(`item:${item.id}:price`);
             // Open the editor with the same comma form the row displays, so
             // tapping the chip never changes the number under the finger.
             item.draftPrice = item.price == null ? '' : String(item.price).replace('.', ',');
             item.editingPrice = true;
         },
 
-        async commitEditPrice(item) {
+        commitEditPrice(item, explicit = true) {
+            return this.guarded(`item:${item.id}:price`, () => this.sendPrice(item, explicit));
+        },
+
+        async sendPrice(item, explicit) {
             if (!item.editingPrice) {
                 return;
             }
 
             const price = normalizePriceInput(item.draftPrice);
-            item.editingPrice = false;
+            this.clearFieldError(`item:${item.id}:price`);
 
             if (price === null) {
                 await this.clearPrice(item);
@@ -392,14 +468,26 @@ document.addEventListener('alpine:init', () => {
             }
 
             if (item.price != null && Number(price) === Number(item.price)) {
+                item.editingPrice = false;
+
                 return; // unchanged: no write (same idea as commitEdit)
             }
 
-            await this.patchPrice(item, price, 'No se pudo guardar el precio.');
+            // El editor sigue abierto hasta que el servidor acepta el precio:
+            // `upsert` reemplaza el ítem por uno cerrado.
+            await this.patchPrice(item, price, 'No se pudo guardar el precio.', explicit);
+        },
+
+        // Escape: vuelve al último precio guardado y quita el error.
+        cancelEditPrice(item) {
+            this.clearFieldError(`item:${item.id}:price`);
+            item.draftPrice = item.price == null ? '' : String(item.price).replace('.', ',');
+            item.editingPrice = false;
         },
 
         async clearPrice(item) {
             item.editingPrice = false;
+            this.clearFieldError(`item:${item.id}:price`);
 
             if (item.price == null) {
                 return; // nothing to clear
@@ -417,10 +505,15 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
-            this.commitEditPrice(item);
+            // Con un error en línea el borrador solo se reenvía con Enter.
+            if (this.fieldError(`item:${item.id}:price`)) {
+                return;
+            }
+
+            this.commitEditPrice(item, false);
         },
 
-        async patchPrice(item, price, failure) {
+        async patchPrice(item, price, failure, explicit = true) {
             try {
                 const updated = await this.request(`/api/lists/${this.slug}/items/${item.id}`, {
                     method: 'PATCH',
@@ -429,6 +522,19 @@ document.addEventListener('alpine:init', () => {
                 this.upsert(updated);
                 this.error = '';
             } catch (e) {
+                const kept = this.rejectWithFields(e, { price: `item:${item.id}:price` });
+
+                if (kept) {
+                    this.focusFirstError([[`item:${item.id}:price`, `price-${item.id}`]], explicit);
+                }
+
+                // Un sync puede haber reemplazado el objeto mientras iba la petición.
+                const current = this.items.find((candidate) => candidate.id === item.id);
+
+                if (!kept && current) {
+                    current.editingPrice = false;
+                }
+
                 this.error = this.writeError(e, failure);
             }
         },
@@ -524,11 +630,16 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        async renameList(name) {
+        renameList(name) {
+            return this.guarded('rename', () => this.sendRename(name));
+        },
+
+        async sendRename(name) {
             const trimmed = name.trim();
 
             if (!trimmed) {
                 this.setFieldErrors({ rename: 'Escribe un nombre para la lista.' });
+                this.focusFirstError([['rename', 'rename-input']]);
 
                 return;
             }
@@ -551,15 +662,21 @@ document.addEventListener('alpine:init', () => {
                 this.rememberList(); // keep the stored name in sync
             } catch (e) {
                 this.rejectWithFields(e, { name: 'rename' });
+                this.focusFirstError([['rename', 'rename-input']]);
                 this.error = this.writeError(e, 'No se pudo renombrar la lista.');
             }
         },
 
-        async renameCurrency(value) {
+        renameCurrency(value) {
+            return this.guarded('currency', () => this.sendCurrency(value));
+        },
+
+        async sendCurrency(value) {
             const trimmed = value.trim();
 
             if (!trimmed) {
                 this.setFieldErrors({ currency: 'Escribe una moneda.' });
+                this.focusFirstError([['currency', 'currency-input']]);
 
                 return;
             }
@@ -581,6 +698,7 @@ document.addEventListener('alpine:init', () => {
                 this.error = '';
             } catch (e) {
                 this.rejectWithFields(e, { currency: 'currency' });
+                this.focusFirstError([['currency', 'currency-input']]);
                 this.error = this.writeError(e, 'No se pudo cambiar la moneda.');
             }
         },
@@ -606,7 +724,11 @@ document.addEventListener('alpine:init', () => {
 
         // Blank removes the budget; the server owns what counts as a valid
         // amount, and its message is the one shown.
-        async saveBudget(value) {
+        saveBudget(value) {
+            return this.guarded('budget', () => this.sendBudget(value));
+        },
+
+        async sendBudget(value) {
             const trimmed = value.trim();
 
             if (trimmed === '' && this.budget === null) {
@@ -626,6 +748,7 @@ document.addEventListener('alpine:init', () => {
                 this.error = '';
             } catch (e) {
                 this.rejectWithFields(e, { budget: 'budget' });
+                this.focusFirstError([['budget', 'budget-input']]);
                 this.error = e.status === 422 && e.errors?.budget
                     ? e.errors.budget[0]
                     : this.writeError(e, 'No se pudo guardar el presupuesto.');

@@ -147,3 +147,27 @@ it('does not show the back link on the home page itself', function () {
 
     $this->get('/')->assertOk()->assertDontSee('<nav', false);
 });
+
+it('marks the forms novalidate and keeps the inline errors out of the live regions', function () {
+    $list = ShoppingList::factory()->create();
+    Item::factory()->for($list)->create();
+
+    $html = $this->get("/l/{$list->slug}")->assertOk()->getContent();
+
+    foreach (['renameList(', 'renameCurrency(', 'addItem('] as $handler) {
+        expect($html)->toMatch('/<form\b(?=[^>]*\bnovalidate\b)[^>]*'.preg_quote($handler, '/').'/');
+    }
+
+    foreach (['rename-error', 'currency-error', 'budget-error', 'new-item-error', 'new-quantity-error', 'new-price-error', 'added-by-error'] as $id) {
+        expect($html)->toMatch('/<p\b[^>]*\bid="'.$id.'"[^>]*>/');
+        expect($html)->not->toMatch('/<p\b(?=[^>]*\bid="'.$id.'")[^>]*\brole=/');
+        expect($html)->not->toMatch('/<p\b(?=[^>]*\bid="'.$id.'")[^>]*bg-red-50/');
+    }
+
+    foreach (['item-error-name-', 'item-error-quantity-', 'item-error-price-'] as $prefix) {
+        expect($html)->toMatch('/<p\b(?=[^>]*:id="\''.$prefix.'\' \+ item\.id")(?![^>]*\brole=)[^>]*>/');
+    }
+
+    // La única región viva de alerta es el aviso global; ningún error en línea la suma.
+    expect(substr_count($html, 'role="alert"'))->toBe(1);
+});

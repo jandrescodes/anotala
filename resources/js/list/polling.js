@@ -128,6 +128,7 @@ export function pollingMixin() {
             });
 
             this.items = orderItems(merged);
+            this.pruneItemErrors();
             this.version = data.cursor;
             this.offline = false;
 

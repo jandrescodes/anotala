@@ -62,6 +62,46 @@ export function validationMixin() {
             }
         },
 
+        // Quita los errores de ítems que ya no están en la lista (borrados o
+        // limpiados desde otro dispositivo); los de un ítem que sigue ahí no se tocan.
+        pruneItemErrors() {
+            const alive = new Set(this.items.map((item) => String(item.id)));
+            const kept = Object.fromEntries(
+                Object.entries(this.fieldErrors).filter(([key]) => {
+                    const match = /^item:([^:]+):/.exec(key);
+
+                    return !match || alive.has(match[1]);
+                }),
+            );
+
+            if (Object.keys(kept).length !== Object.keys(this.fieldErrors).length) {
+                this.fieldErrors = kept;
+            }
+        },
+
+        // Deja a la vista el primer error (RF-11) y, solo en un envío explícito
+        // (Enter o botón), mueve el foco a su campo (RF-10). Un envío por salida
+        // de foco no roba el foco: el usuario ya fue a otro control (RF-38).
+        // `pairs` es [clave de fieldErrors, id del input] en orden de pantalla.
+        focusFirstError(pairs, explicit = true) {
+            this.$nextTick(() => {
+                const pair = pairs.find(([key]) => this.fieldError(key));
+                const input = pair ? document.getElementById(pair[1]) : null;
+
+                if (!input) {
+                    return;
+                }
+
+                if (explicit) {
+                    input.focus();
+                }
+
+                const error = document.getElementById(input.getAttribute('aria-describedby') ?? '');
+
+                (error ?? input).scrollIntoView({ block: 'nearest' });
+            });
+        },
+
         hasItemError(id) {
             const prefix = `item:${id}:`;
 
