@@ -30,13 +30,25 @@ document.addEventListener('alpine:init', () => {
         name: '',
         busy: false,
         error: '',
+        // Solo un rechazo del campo (vacío o 422 con `name`) lo marca inválido;
+        // un 429, la red o un 5xx muestran su mensaje sin culpar al campo.
+        invalid: false,
+        // Interfaz de `<x-field-error>`: en la home hay un único campo.
+        fieldError() {
+            return this.error;
+        },
+        clearError() {
+            this.error = '';
+            this.invalid = false;
+        },
         async create() {
             if (this.name.trim() === '') {
                 this.error = 'Escribe un nombre para la lista.';
+                this.invalid = true;
                 return;
             }
             this.busy = true;
-            this.error = '';
+            this.clearError();
             try {
                 const res = await fetch('/api/lists', {
                     method: 'POST',
@@ -51,7 +63,15 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
                 if (!res.ok) {
-                    this.error = 'No se pudo crear la lista. Revisa el nombre e inténtalo de nuevo.';
+                    const message = res.status === 422 ? (await res.json().catch(() => null))?.errors?.name?.[0] : null;
+
+                    if (typeof message === 'string' && message !== '') {
+                        this.error = message;
+                        this.invalid = true;
+                    } else {
+                        this.error = 'No se pudo crear la lista. Revisa el nombre e inténtalo de nuevo.';
+                    }
+
                     return;
                 }
                 const data = await res.json();

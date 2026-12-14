@@ -16,13 +16,14 @@
         </h2>
         <form x-on:submit.prevent="create" novalidate class="flex gap-2">
             <label for="list-name" class="sr-only">Nombre de la lista</label>
-            <x-text-input id="list-name" name="name" x-model="name" x-on:input="error = ''" maxlength="60" required autocomplete="off"
-                placeholder="Feria del sábado" class="min-w-0 flex-1" />
+            <x-text-input id="list-name" name="name" x-model="name" x-on:input="clearError()" maxlength="60" required autocomplete="off"
+                placeholder="Feria del sábado" class="min-w-0 flex-1" ::aria-invalid="invalid"
+                ::aria-describedby="invalid ? 'list-name-error' : null" />
             <x-button.primary x-bind:disabled="busy" class="disabled:opacity-50">
                 Crear
             </x-button.primary>
         </form>
-        <p x-show="error" x-text="error" class="mt-2 text-sm text-red-600 dark:text-red-400" style="display:none"></p>
+        <x-field-error key="'name'" alert id="list-name-error" class="mt-2" />
     </section>
 
     <section x-data="myLists()" x-init="load()">
