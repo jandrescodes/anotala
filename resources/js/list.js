@@ -10,6 +10,7 @@ import { shareMixin } from './list/share.js';
 import { pollingMixin } from './list/polling.js';
 import { suggestionsMixin } from './list/suggestions.js';
 import { orderingMixin } from './list/ordering.js';
+import { validationMixin } from './list/validation.js';
 
 // Lógica de la vista de lista (componente de Alpine). Todo contenido del
 // usuario se pinta con x-text (nunca x-html); añadir, editar, marcar y borrar
@@ -34,6 +35,8 @@ document.addEventListener('alpine:init', () => {
         movingIds: new Set(),
         draining: false,
         error: '',
+        fieldErrors: {},
+        inFlight: new Set(),
         editingName: false,
         editingCurrency: false,
         editingBudget: false,
@@ -69,6 +72,9 @@ document.addEventListener('alpine:init', () => {
             this.offline = navigator.onLine === false;
             window.addEventListener('online', () => this.goOnline());
             window.addEventListener('offline', () => { this.offline = true; });
+            this.$watch('editingName', () => this.clearFieldError('rename'));
+            this.$watch('editingCurrency', () => this.clearFieldError('currency'));
+            this.$watch('editingBudget', () => this.clearFieldError('budget'));
             this.initMenuSync();
             this.initDeleteDialogSync();
             this.initPurgeDialogSync();
@@ -218,6 +224,8 @@ document.addEventListener('alpine:init', () => {
             const name = input.value.trim();
 
             if (!name) {
+                this.setFieldErrors({ newName: 'Escribe el nombre del ítem.' });
+
                 return;
             }
 
@@ -236,6 +244,9 @@ document.addEventListener('alpine:init', () => {
             if (quantity) {
                 payload.quantity = quantity;
             }
+
+            // Cada envío parte limpio: un rechazo nuevo no hereda mensajes viejos.
+            ['newName', 'newQuantity', 'newPrice', 'newAuthor'].forEach((key) => this.clearFieldError(key));
 
             try {
                 const item = await this.request(`/api/lists/${this.slug}/items`, {
@@ -261,6 +272,12 @@ document.addEventListener('alpine:init', () => {
                     writeAuthor(addedBy); // remember "who is adding"
                 }
             } catch (e) {
+                this.rejectWithFields(e, {
+                    name: 'newName',
+                    quantity: 'newQuantity',
+                    price: 'newPrice',
+                    added_by: 'newAuthor',
+                });
                 this.error = e.status === 422
                     ? 'No se pudo agregar el ítem. Revisa el nombre, la cantidad, el precio o el límite de la lista.'
                     : this.writeError(e, 'No se pudo agregar el ítem.');
@@ -510,7 +527,13 @@ document.addEventListener('alpine:init', () => {
         async renameList(name) {
             const trimmed = name.trim();
 
-            if (!trimmed || trimmed === this.listName) {
+            if (!trimmed) {
+                this.setFieldErrors({ rename: 'Escribe un nombre para la lista.' });
+
+                return;
+            }
+
+            if (trimmed === this.listName) {
                 this.editingName = false;
 
                 return;
@@ -527,6 +550,7 @@ document.addEventListener('alpine:init', () => {
                 this.error = '';
                 this.rememberList(); // keep the stored name in sync
             } catch (e) {
+                this.rejectWithFields(e, { name: 'rename' });
                 this.error = this.writeError(e, 'No se pudo renombrar la lista.');
             }
         },
@@ -534,7 +558,13 @@ document.addEventListener('alpine:init', () => {
         async renameCurrency(value) {
             const trimmed = value.trim();
 
-            if (!trimmed || trimmed === this.currency) {
+            if (!trimmed) {
+                this.setFieldErrors({ currency: 'Escribe una moneda.' });
+
+                return;
+            }
+
+            if (trimmed === this.currency) {
                 this.editingCurrency = false;
 
                 return;
@@ -550,6 +580,7 @@ document.addEventListener('alpine:init', () => {
                 this.editingCurrency = false;
                 this.error = '';
             } catch (e) {
+                this.rejectWithFields(e, { currency: 'currency' });
                 this.error = this.writeError(e, 'No se pudo cambiar la moneda.');
             }
         },
@@ -594,6 +625,7 @@ document.addEventListener('alpine:init', () => {
                 this.editingBudget = false;
                 this.error = '';
             } catch (e) {
+                this.rejectWithFields(e, { budget: 'budget' });
                 this.error = e.status === 422 && e.errors?.budget
                     ? e.errors.budget[0]
                     : this.writeError(e, 'No se pudo guardar el presupuesto.');
@@ -700,7 +732,7 @@ document.addEventListener('alpine:init', () => {
                 this.purging = false;
             }
         },
-    }, overlaysMixin(), shareMixin(), pollingMixin(), suggestionsMixin(), orderingMixin()));
+    }, overlaysMixin(), shareMixin(), pollingMixin(), suggestionsMixin(), orderingMixin(), validationMixin()));
 });
 
 Alpine.plugin(sort);

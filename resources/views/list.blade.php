@@ -59,17 +59,20 @@
                     {{ $list->name }}
                 </h1>
 
-                <form class="flex min-w-0 gap-2 sm:flex-1" x-show="editingName" style="display:none"
+                <form class="flex min-w-0 flex-wrap gap-2 sm:flex-1" novalidate x-show="editingName" style="display:none"
                     x-on:submit.prevent="renameList($refs.renameInput.value).then(() => { if (!editingName) $nextTick(() => $refs.menuButton.focus()) })">
                     <label for="rename-input" class="sr-only">Nuevo nombre de la lista</label>
                     <input id="rename-input" x-ref="renameInput" name="name" type="text" value="{{ $list->name }}"
                         :value="listName"
                         x-on:keydown.escape="editingName = false; $nextTick(() => $refs.menuButton.focus())" maxlength="60"
-                        required
+                        required x-on:input="clearFieldError('rename')"
+                        :aria-invalid="!!fieldError('rename')"
+                        :aria-describedby="fieldError('rename') ? 'rename-error' : null"
                         class="min-w-0 flex-1 rounded-lg border border-gray-300 px-2 py-1 text-base dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400">
                     <x-button.primary size="compact">
                         Guardar
                     </x-button.primary>
+                    <x-field-error key="'rename'" id="rename-error" class="basis-full" />
                 </form>
 
                 {{-- Opciones de la lista: un solo botón en el encabezado. Los
@@ -123,12 +126,14 @@
                 {{-- Currency: same inline-edit pattern as the list name. The
                      buttons above stay hidden while it is open, so name and
                      currency are never edited at the same time. --}}
-                <form class="flex min-w-0 basis-full flex-wrap items-center gap-2 sm:basis-auto" x-show="editingCurrency"
+                <form class="flex min-w-0 basis-full flex-wrap items-center gap-2 sm:basis-auto" novalidate x-show="editingCurrency"
                     style="display:none"
                     x-on:submit.prevent="renameCurrency($refs.currencyInput.value).then(() => { if (!editingCurrency) $nextTick(() => $refs.menuButton.focus()) })">
                     <label for="currency-input" class="sr-only">Moneda de la lista</label>
                     <input id="currency-input" x-ref="currencyInput" name="currency" type="text" maxlength="5"
-                        :value="currency" required autocomplete="off"
+                        :value="currency" required autocomplete="off" x-on:input="clearFieldError('currency')"
+                        :aria-invalid="!!fieldError('currency')"
+                        :aria-describedby="fieldError('currency') ? 'currency-error' : null"
                         x-on:keydown.escape="editingCurrency = false; $nextTick(() => $refs.menuButton.focus())"
                         class="w-24 min-w-0 rounded-lg border border-gray-300 px-2 py-1 text-base focus:border-blue-500 focus:outline-2 focus:outline-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400">
                     <x-button.primary size="compact">
@@ -137,6 +142,7 @@
                     <x-button.cancel x-on:click="editingCurrency = false; $nextTick(() => $refs.menuButton.focus())">
                         Cancelar
                     </x-button.cancel>
+                    <x-field-error key="'currency'" id="currency-error" class="basis-full" />
                 </form>
 
                 {{-- Budget: same inline pattern as the currency. Leaving it
@@ -147,6 +153,9 @@
                     <label for="budget-input" class="sr-only">Presupuesto de la lista (vacío lo quita)</label>
                     <input id="budget-input" x-ref="budgetInput" name="budget" type="text" inputmode="decimal"
                         maxlength="11" :value="budget ?? ''" autocomplete="off" :placeholder="'Monto en ' + currency"
+                        x-on:input="clearFieldError('budget')"
+                        :aria-invalid="!!fieldError('budget')"
+                        :aria-describedby="fieldError('budget') ? 'budget-error' : null"
                         x-on:keydown.escape="editingBudget = false; $nextTick(() => $refs.menuButton.focus())"
                         class="w-32 min-w-0 rounded-lg border border-gray-300 min-h-11 px-2 py-1 text-base focus:border-blue-500 focus:outline-2 focus:outline-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400">
                     <x-button.primary size="compact">
@@ -155,6 +164,7 @@
                     <x-button.cancel x-on:click="editingBudget = false; $nextTick(() => $refs.menuButton.focus())">
                         Cancelar
                     </x-button.cancel>
+                    <x-field-error key="'budget'" id="budget-error" class="basis-full" />
                 </form>
             </div>
 
@@ -214,14 +224,16 @@
             </dialog>
         </header>
 
-        <form class="mb-4 space-y-2" x-on:submit.prevent="addItem($event)">
+        <form class="mb-4 space-y-2" novalidate x-on:submit.prevent="addItem($event)">
             <div class="flex gap-2">
                 <label for="new-item" class="sr-only">Nombre del ítem</label>
                 <div class="relative min-w-0 flex-1">
                     <x-text-input id="new-item" x-ref="newItem" name="name" maxlength="100" required
                         autocomplete="off" placeholder="Agregar ítem…" x-model="newName" role="combobox"
                         aria-autocomplete="list" aria-controls="name-suggestions" ::aria-expanded="showSuggestions" ::aria-activedescendant="activeSuggestionId"
-                        x-on:input="openSuggestions()" x-on:keydown.down.prevent="moveSuggestion(1)"
+                        ::aria-invalid="!!fieldError('newName')"
+                        ::aria-describedby="fieldError('newName') ? 'new-item-error' : null"
+                        x-on:input="openSuggestions(); clearFieldError('newName')" x-on:keydown.down.prevent="moveSuggestion(1)"
                         x-on:keydown.up.prevent="moveSuggestion(-1)" x-on:keydown.enter="pickActiveSuggestion($event)"
                         x-on:keydown.escape="closeSuggestions()" x-on:blur="closeSuggestions()" class="w-full" />
                     {{-- Rows keep the focus in the input (mousedown.prevent): a
@@ -243,19 +255,29 @@
                     Agregar
                 </x-button.primary>
             </div>
+            <x-field-error key="'newName'" id="new-item-error" />
             {{-- Second row: three controls do not fit at 320 px, so the optional
                  quantity and price sit below name + button. --}}
             <div class="flex gap-2">
                 <label for="new-quantity" class="sr-only">Cantidad (opcional)</label>
                 <x-text-input id="new-quantity" name="quantity" maxlength="50" autocomplete="off"
-                    placeholder="Cantidad" class="min-w-0 flex-1" />
+                    placeholder="Cantidad" class="min-w-0 flex-1"
+                    x-on:input="clearFieldError('newQuantity')" ::aria-invalid="!!fieldError('newQuantity')"
+                    ::aria-describedby="fieldError('newQuantity') ? 'new-quantity-error' : null" />
                 <label for="new-price" class="sr-only">Precio (opcional)</label>
                 <x-text-input id="new-price" name="price" inputmode="decimal" maxlength="11" autocomplete="off"
-                    placeholder="Precio ({{ $list->currency }})" ::placeholder="'Precio (' + currency + ')'" class="min-w-0 flex-1" />
+                    placeholder="Precio ({{ $list->currency }})" ::placeholder="'Precio (' + currency + ')'" class="min-w-0 flex-1"
+                    x-on:input="clearFieldError('newPrice')" ::aria-invalid="!!fieldError('newPrice')"
+                    ::aria-describedby="fieldError('newPrice') ? 'new-price-error' : null" />
             </div>
+            <x-field-error key="'newQuantity'" id="new-quantity-error" />
+            <x-field-error key="'newPrice'" id="new-price-error" />
             <label for="added-by" class="sr-only">Tu nombre (quién agrega)</label>
             <x-text-input id="added-by" name="added_by" maxlength="50" autocomplete="off" x-model="author"
-                x-on:change="saveAuthor()" placeholder="Tu nombre (opcional)" class="w-full" />
+                x-on:change="saveAuthor()" placeholder="Tu nombre (opcional)" class="w-full"
+                x-on:input="clearFieldError('newAuthor')" ::aria-invalid="!!fieldError('newAuthor')"
+                ::aria-describedby="fieldError('newAuthor') ? 'added-by-error' : null" />
+            <x-field-error key="'newAuthor'" id="added-by-error" />
         </form>
 
         {{-- Pre-hydration list: server-ordered, shown until list.js has loaded
