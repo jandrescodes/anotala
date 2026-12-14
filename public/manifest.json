@@ -1,7 +1,7 @@
 {
-    "name": "Lista de compras familiar",
-    "short_name": "Lista",
-    "description": "Listas de compras compartidas en familia, sin cuentas.",
+    "name": "Anótala",
+    "short_name": "Anótala",
+    "description": "Listas compartidas para compras, tareas y lo que necesites, sin cuentas.",
     "lang": "es",
     "start_url": "/",
     "scope": "/",

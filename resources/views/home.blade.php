@@ -1,12 +1,12 @@
 @extends('layout')
 
-@section('title', 'Mis listas de compras')
+@section('title', 'Mis listas')
 
 @section('content')
     <header class="mb-6">
-        <h1 class="text-2xl font-bold tracking-tight md:text-3xl">Listas de compras</h1>
+        <h1 class="text-2xl font-bold tracking-tight md:text-3xl">Anótala</h1>
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Crea una lista y comparte su enlace con tu familia. Sin cuentas ni contraseñas.
+            Crea una lista y comparte su enlace con quien quieras. Sin cuentas ni contraseñas.
         </p>
     </header>
 

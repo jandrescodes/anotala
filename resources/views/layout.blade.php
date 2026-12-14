@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#030712" media="(prefers-color-scheme: dark)">
-    <title>@yield('title', 'Lista de compras')</title>
+    <title>@yield('title', 'Anótala')</title>
 
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <link rel="icon" sizes="any" href="{{ asset('favicon.ico') }}">
@@ -23,7 +23,7 @@
          barra de marca le quitaría pantalla al contenido. --}}
     <header class="mx-auto hidden w-full max-w-2xl items-center gap-2 px-10 pt-8 md:flex">
         <img src="{{ asset('icons/logo.svg') }}" alt="" width="28" height="28" class="size-7">
-        <span class="text-sm font-semibold tracking-tight text-gray-700 dark:text-gray-300">Lista de compras</span>
+        <span class="text-sm font-semibold tracking-tight text-gray-700 dark:text-gray-300">Anótala</span>
     </header>
 
     {{-- md+: una tarjeta propia en vez de la misma columna móvil recentrada

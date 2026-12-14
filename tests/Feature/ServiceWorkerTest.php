@@ -15,10 +15,10 @@ it('precaches the offline page and the compiled asset manifest', function () {
         ->toContain("url.pathname.startsWith('/api/')");
 });
 
-it('versions the cache as v8 so clients drop the shell cached with the previous icons', function () {
+it('versions the cache as v10 so clients drop the shell cached with the previous name and logo', function () {
     $body = $this->get('/sw.js')->streamedContent();
 
-    expect($body)->toContain("const CACHE_VERSION = 'v8';");
+    expect($body)->toContain("const CACHE_VERSION = 'v10';");
 });
 
 it('serves the offline fallback page', function () {
