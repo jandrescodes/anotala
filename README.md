@@ -1,11 +1,13 @@
 <div align="center">
 
-<img src="docs/images/icon.png" alt="Lista de compras familiar" width="96">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo-light.svg" alt="Anótala" height="72">
+</picture>
 
-# Lista de compras familiar
+**PWA de listas compartidas (compras, tareas, viajes…), sin cuentas de usuario.**
 
-**PWA de listas de compras compartidas en familia, sin cuentas de usuario.**
-
+[![CI](https://github.com/jandrescodes/shopping-list/actions/workflows/ci.yml/badge.svg)](https://github.com/jandrescodes/shopping-list/actions/workflows/ci.yml)
 ![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
@@ -15,9 +17,15 @@
 
 </div>
 
-Crea una lista, comparte el enlace y todos en casa ven y editan los mismos ítems
+Crea una lista, comparte el enlace y todos los que la abran ven y editan los mismos ítems
 en tiempo casi real. Cada lista se identifica por un `slug` no adivinable que es
 la **única llave de acceso**: no hay registro, login ni contraseñas.
+
+<p align="center">
+  <img src="docs/images/screenshot-lista-light.png" alt="Lista en modo claro" width="280">
+  &nbsp;&nbsp;
+  <img src="docs/images/screenshot-lista-dark.png" alt="Lista en modo oscuro" width="280">
+</p>
 
 ## Características
 
@@ -37,6 +45,9 @@ la **única llave de acceso**: no hay registro, login ni contraseñas.
   copiarlo o mostrar un código QR centrado para abrir la lista en otro celular.
   El QR se genera en el navegador, sin peticiones nuevas, y su botón es
   operable por teclado.
+- **Errores en línea.** Si el servidor rechaza un campo, el mensaje sale justo
+  debajo de él y lo escrito no se pierde; los editores de la fila se quedan
+  abiertos con tu borrador. Los campos vacíos avisan sin molestar al servidor.
 - **Cantidad editable.** La cantidad se puede indicar al agregar un ítem o
   corregir después desde la lista.
 - **Instalable como PWA.** Manifest + service worker; funciona en modo pantalla
@@ -120,7 +131,7 @@ routes/api.php               Endpoints de la API
 resources/js/app.js           Bootstrap global + registro del service worker
 resources/js/home.js          Glue de la home (crear lista, "mis listas")
 resources/js/list.js          Cliente Alpine (estado, ítems y ajustes de la lista)
-resources/js/list/           Fragmentos del cliente: overlays, compartir, polling, sugerencias, orden y helpers
+resources/js/list/           Fragmentos del cliente: overlays, compartir, polling, sugerencias, orden, validación y helpers
 resources/js/throttle.js      Texto compartido del 429 al crear listas
 resources/views/             Vistas Blade (piezas reutilizables en `components/`)
 public/manifest.json         Manifest PWA
