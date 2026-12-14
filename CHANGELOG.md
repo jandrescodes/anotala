@@ -5,13 +5,33 @@ Todos los cambios notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [1.9.0] - 2026-12-14
+
+### Añadido
+
+- **Errores de formulario en línea.** Cuando el servidor rechaza un campo, el
+  mensaje sale justo debajo de él (renombrar, moneda, presupuesto, alta de ítem,
+  nombre, cantidad y precio de la fila, y el nombre de la lista nueva en la
+  home), el campo se marca como inválido para los lectores de pantalla y se
+  vincula con su error. El aviso rojo de la lista se conserva igual.
+- **Envíos vacíos sin molestar al servidor.** Renombrar, cambiar la moneda,
+  agregar un ítem o editar su nombre con el campo vacío muestra un mensaje propio
+  en vez de no hacer nada o de la burbuja del navegador.
+- **Editores de la fila que no pierden lo escrito.** Nombre, cantidad y precio
+  se quedan abiertos con tu borrador si el servidor los rechaza; con un error
+  visible solo Enter lo reenvía, y Escape vuelve al valor guardado. Un segundo
+  envío del mismo campo mientras el primero va en vuelo se descarta.
+- **Home.** Un nombre de lista que el servidor rechaza muestra su mensaje en vez
+  de «no se pudo crear la lista».
 
 ### Cambiado
 
-- **Logo nuevo.** Una casa hecha de renglones de lista, en los iconos de la
-  PWA, el favicon, el `apple-touch-icon` y la barra de marca. El icono
-  `maskable` es un archivo aparte. `CACHE_VERSION` sube a `v8`.
+- **Nombre y logo nuevos: «Anótala».** La app deja de llamarse «Lista de
+  compras familiar»: sirve para cualquier lista. El logo son tres renglones con
+  el primero marcado, en los iconos de la PWA, el favicon, el
+  `apple-touch-icon` y la barra de marca. El icono `maskable` es un archivo
+  aparte. La home y el manifest ya no hablan solo de compras ni de familia. `CACHE_VERSION` sube a `v10` (el marcado
+  de los formularios y el nombre también cambiaron).
 - **pnpm.** El front pasa de npm a pnpm 12.26.0: `packageManager` fija la
   versión y `pnpm-lock.yaml` reemplaza a `package-lock.json`. El CI, el deploy
   y los tests de navegador usan pnpm. Las dependencias siguen con versión
@@ -22,6 +42,8 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   deploy.
 - **Script `dev` de Composer.** Usa pnpm y ya no lanza el listener de colas,
   que el proyecto no usa.
+- **README renovado.** Logo claro y oscuro, insignia del CI, capturas de la
+  lista en claro y oscuro y la imagen social del repo (`docs/images/`).
 - **Documentación alineada.** Sin referencias a requisitos ni tareas en
   `AGENTS.md` ni en el service worker, `pnpm exec` en la constitución, el cron
   de hPanel reflejado en `docs/deploy.md` y el rsync manual con las mismas
@@ -33,6 +55,9 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   duplicada o abierta por enlace se guarda al abrirla, sin esperar a la carga:
   antes no quedaba guardada si el usuario salía antes de que cargara o si la
   carga fallaba.
+- **Salir del editor de un ítem lo guarda.** Al sacar el foco del editor de
+  nombre o cantidad sin error visible, el borrador nunca se enviaba: ahora se
+  guarda, como ya hacía el de precio.
 
 ### Seguridad
 
@@ -471,6 +496,7 @@ compartida" (spec, plan, tareas y validación en `specs/001-lista-compras-famili
   `users`/`sessions`/`password_reset_tokens`/`personal_access_tokens`/`jobs`,
   dependencia `laravel/sanctum` y ruta `GET /user` (RF-30).
 
+[1.9.0]: https://github.com/jandrescodes/shopping-list/compare/1.8.0...1.9.0
 [1.6.1]: https://github.com/jandrescodes/shopping-list/compare/1.6.0...1.6.1
 [1.6.0]: https://github.com/jandrescodes/shopping-list/compare/1.5.0...1.6.0
 [1.4.0]: https://github.com/jandrescodes/shopping-list/compare/1.3.0...1.4.0

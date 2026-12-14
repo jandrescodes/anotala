@@ -1,4 +1,4 @@
-# Constitución — Lista de compras familiar
+# Constitución — Anótala
 
 Principios innegociables. Toda spec, plan y tarea debe cumplirlos. La numeración
 es estable: specs y planes la citan.
@@ -15,8 +15,9 @@ es estable: specs y planes la citan.
    schedulers. La sincronización entre dispositivos es por polling HTTP.
 6. **Persistencia**: MySQL vía Eloquent, `snake_case` en BD y `camelCase` en PHP.
    URLs públicas por `slug`, nunca por `id`. El `.env` nunca se sube.
-7. **Alcance**: app doméstica de listas de compras. NO es multi-tenant, no lleva
-   historial/auditoría ni compite con gestores de tareas.
+7. **Alcance**: app de listas compartidas de cualquier tipo (compras, tareas,
+   viajes), con ítems simples. NO es multi-tenant, no lleva historial/auditoría
+   ni compite con gestores de tareas completos (fechas, asignaciones, subtareas).
 8. **Idioma**: código, identificadores, rutas y tests en inglés; interfaz, specs y
    documentación en español.
 9. **Capas y validación**: reglas de negocio en modelos y `App\Support`;

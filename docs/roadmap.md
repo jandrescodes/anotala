@@ -138,31 +138,30 @@
   violaciones).
   → `specs/009-practicas-web-modernas/`
 
+- **Validaciones de formularios** — feature completa (T0-T15 + cierre), versión
+  **1.9.0** (2026-12-14, tag pendiente de crear). Los errores del servidor salen junto al
+  campo (renombrar, moneda, presupuesto, alta de ítem, editores de la fila y la
+  home) con `aria-invalid` y `aria-describedby`; los envíos vacíos muestran su
+  mensaje sin petición; los editores de la fila conservan el borrador ante un
+  422; `CACHE_VERSION` `v10`. Validada RF por RF en
+  `specs/010-validaciones-de-formularios/validation.md` (veredicto: spec
+  cumplida; 298 Pest, 302 Playwright, Larastan y `pint --test` en verde, axe sin
+  violaciones).
+  → `specs/010-validaciones-de-formularios/`
+
 ## Siguiente 🔜
 
-- **Validaciones de formularios** — en curso (T0-T6 de T15): avisos en línea
-  junto al campo en la vista de lista (renombrar, moneda, presupuesto y alta de
-  ítem); faltan los editores de la fila, la home y el cierre.
-  → `specs/010-validaciones-de-formularios/`
+Sin feature en curso.
 
 ## Backlog / ideas 💡
 
 Por orden de valor. Todas caben en el hosting compartido sin colas ni procesos
 persistentes.
 
-- **Nombre del proyecto** — decidirlo primero: condiciona el `name` del manifest
-  PWA, los iconos, el título de la app, el README y el repo. Criterio: corto,
-  fácil de decir en voz alta (se comparte por WhatsApp) y sin chocar con apps
-  conocidas. Renombrar el repo no rompe el deploy (es por SSH y `rsync`), pero
-  sí los enlaces viejos. El icono y el logo actuales son independientes del
-  nombre.
-- **Imagen social del repo y README profesional** — icono y logo ya hechos;
-  falta la imagen social (1280×640), insignias de CI y licencia, capturas en
-  claro y oscuro, solo las funciones que existen y la tabla de comandos con
-  pnpm. El nombre del proyecto puede cambiar los textos.
-- **Versión del próximo release** — `[Sin publicar]` (1.9.0) trae el logo
-  nuevo, pnpm, Node 26 con el job `Build` en el CI, las cabeceras `nosniff` y
-  anti-enmarcado, el arreglo de «Mis listas» y las dependencias sin avisos. El
+- **Versión del próximo release** — `[1.9.0]` trae los errores de formulario
+  en línea, el nombre y logo nuevos (Anótala), pnpm, Node 26 con el job `Build` en el CI, las
+  cabeceras `nosniff` y anti-enmarcado, el arreglo de «Mis listas» y las
+  dependencias sin avisos. El
   job `deploy` con pnpm se estrena en ese release. Pendiente antes de
   publicarlo: dar de alta el monitor de `/up`. La IP real detrás del CDN se
   verificó en producción (2026-12-12): `REMOTE_ADDR` ya es la del visitante, así

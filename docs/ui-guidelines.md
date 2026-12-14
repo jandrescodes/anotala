@@ -80,6 +80,26 @@ componentes).
 - **Formateador del IDE.** Debe respetar Pint: uno distinto reescribió
   `fn ($x)` a `fn($x)` en los tests y rompió la indentación de este archivo.
 
+## Marca
+
+- **Nombre y alcance.** La app se llama «Anótala» y sirve para cualquier lista
+  (compras, tareas, viajes), no solo compras ni solo familia: los textos de la
+  app (manifest, título, barra de marca, home) no la limitan a compras ni a un
+  hogar. Las funciones de una lista de compras (reiniciar compras, presupuesto,
+  precios) siguen llamándose así. Sin tilde en dominios y archivos (`anotala`).
+- **Logo.** Tres renglones con el primero marcado, en blanco sobre el azul
+  `#2563eb` (contraste 5,2:1). Hay dos cortes: el grande (trazo 18) para 192 px
+  o más y el pequeño (trazo 26) para 32 px, el favicon y la barra de marca.
+  El `maskable` es un cuadrado azul a sangre con el símbolo al 70 %. Variantes
+  del README: `logo-light.svg` (símbolo azul, texto oscuro) y `logo-dark.svg`.
+- **Tipografía del logotipo.** Inter SemiBold convertida a trazados (sin
+  `<text>`); la tagline de la imagen social, Inter Regular.
+- **Cambiar un icono** exige subir `CACHE_VERSION` de `public/sw.js`: el shell
+  guarda los iconos sin revalidar.
+- **No hacer:** girar o estirar el símbolo, cambiar la longitud de los
+  renglones, añadir sombras o degradados, usar el azul de marca como fondo de
+  un aviso reservado.
+
 ## Overlays nativos
 
 El menú de opciones y las dos confirmaciones usan elementos nativos en vez de
@@ -169,6 +189,7 @@ edición en curso. El estilo claro no cambia: solo se añaden tokens `dark:`.
     | Hover                             | `dark:hover:bg-gray-700`                                             |
     | Enlaces                           | `dark:text-blue-400` (hover `-300`)                                  |
     | Avisos                            | `dark:bg-{color}-950 dark:text-{color}-200`                          |
+    | Error de campo en línea           | `text-red-600 dark:text-red-400`                                     |
     | Botón primario / destructivo      | sin cambio                                                           |
     | «Sí, limpiar»                     | `dark:bg-gray-600`                                                   |
     | Deshabilitado                     | `dark:disabled:text-gray-600`                                        |
@@ -187,8 +208,36 @@ edición en curso. El estilo claro no cambia: solo se añaden tokens `dark:`.
   desactivadas), en cada estado y en los nueve avisos; hover, sugerencia
   activa, deshabilitado, foco ≥3:1, targets de 44px y orden de Tab igual al
   claro. Todo en `tests/e2e/dark-mode.spec.js`.
-- **Pendientes ajenos al tema** detectados al auditar: el input de nombre en
-  edición inline no tiene `<label>` y «Agregar» mide 42px (sin `min-h-11`).
+- **Errores de campo en línea.** Cada uno (renombrar, moneda, presupuesto, alta,
+  los tres editores de la fila y la home) también pasa axe en claro y oscuro, a
+  375 y 1280px, con el error visible.
+- **Pendientes ajenos al tema** detectados al auditar: «Agregar» mide 42px
+  (sin `min-h-11`).
+
+## Errores en línea de formulario
+
+Un 422 con campo, o un envío vacío, se muestra junto al campo y no solo en el
+aviso global de la lista, que se conserva igual.
+
+- **Pieza.** `<x-field-error key="'rename'" id="rename-error" />`: un `<p>` con
+  `x-show`/`x-text` sobre `fieldError(KEY)`, `text-sm text-red-600
+dark:text-red-400` y su propio `id`. Sin `role`, sin `aria-live` y sin
+  `bg-red-50`: el aviso global es el único anuncio, y un error en línea con rol
+  se leería dos veces. Solo la home, que no tiene aviso global, pasa `alert`.
+- **Asociación al campo.** El campo con error lleva `:aria-invalid="!!fieldError(KEY)"`
+  y `:aria-describedby="fieldError(KEY) ? 'ID' : null"`; `x-on:input` llama a
+  `clearFieldError(KEY)`. Un componente (`x-text-input`) usa `::` en lugar de `:`.
+  Los atributos del combobox del alta se conservan y se suman a estos.
+- **Posición.** Bajo el campo y fuera de la fila que se estira: en renombrar,
+  moneda y presupuesto el formulario es `flex-wrap` y el error `basis-full`; en
+  la fila de ítems va en un contenedor de la fila 3 del grid.
+- **Ids.** Los de `AGENTS.md`, uno por campo; los de la fila llevan el id del
+  ítem. Un elemento nuevo no reutiliza ninguno ni el fondo `bg-red-50`.
+- **Foco y visibilidad.** Un envío explícito (Enter o botón) enfoca el primer
+  campo con error; salir del campo no mueve el foco. En ambos casos el error se
+  deja a la vista con `scrollIntoView({ block: 'nearest' })`.
+- **Formularios.** Renombrar, moneda y alta llevan `novalidate`: el mensaje es
+  el propio, no la burbuja del navegador.
 
 ## Componentes Blade
 

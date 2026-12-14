@@ -1,4 +1,4 @@
-# Despliegue — Lista de compras familiar
+# Despliegue — Anótala
 
 Destino: **hosting compartido Premium de Hostinger** (sin procesos persistentes,
 sin colas ni scheduler propio; solo el cron de hPanel de las listas

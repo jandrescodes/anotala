@@ -1,8 +1,8 @@
-# AGENTS.md — Lista de compras familiar
+# AGENTS.md — Anótala
 
 ## Proyecto
 
-PWA de listas de compras compartidas en familia. API REST en Laravel 12 + MySQL;
+PWA de listas compartidas (compras, tareas y lo que se necesite). API REST en Laravel 12 + MySQL;
 frontend Blade + Alpine.js instalable como PWA (manifest + service worker).
 Sincronización entre dispositivos por polling HTTP (sin WebSockets), para poder
 correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
@@ -106,7 +106,8 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
   `resources/js/list.js` (Alpine, versión pineada, global: estado, CRUD de
   ítems y ajustes de la lista), `resources/js/list/` (el resto del componente:
   helpers puros `compose.js`, `storage.js`, `items.js`, `messages.js` y fragmentos por tema
-  `overlays.js`, `share.js`, `polling.js`, `suggestions.js`, `ordering.js`;
+  `overlays.js`, `share.js`, `polling.js`, `suggestions.js`, `ordering.js`,
+  `validation.js`;
   no son entradas de Vite),
   `resources/js/throttle.js` (texto del 429 de listas en minutos, lo importan
   `home.js` y `list.js`; no es entrada de Vite), `vite.config.js` (`input`)
@@ -116,7 +117,10 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
   `home.js` y `list/storage.js`: array de `{slug, name}` con `slug` `[A-Za-z0-9_-]+`.
   Los iconos viven en `public/icons/` (el `maskable` va en un archivo aparte, con
   margen de seguridad, y nunca como `any maskable`; `logo.svg` es el de la barra
-  de marca); el icono del README, en `docs/images/`.
+  de marca); el icono, los logos del README (`logo-light.svg`/`logo-dark.svg`) y
+  la imagen social (`social-preview.png`, 1280×640, que se sube a mano en los
+  ajustes del repo) viven en `docs/images/`. La marca es «Anótala»: detalle en
+  `docs/ui-guidelines.md`.
 - `resources/views/errors/` (`404` y `503` sobre `errors/layout`; `500`
   standalone): páginas de error web en español; el 404 es idéntico exista o no
   la lista. El `500` no usa el layout ni `@vite` para renderizar aunque el
@@ -193,9 +197,27 @@ Transport-Security`, todas las respuestas) y `ReferrerPolicy` (`no-referrer`:
   clase clara y añade su propio `dark:bg-<color>-950`: una clase de oscuro sin
   prefijo nunca reutiliza un fondo reservado. `#qr-code` no recibe variante de
   fondo (el QR se escanea sobre blanco); solo su borde.
+- **Errores en línea de formulario**: el servidor decide la validez; el cliente
+  solo comprueba «vacío» y muestra `errors.<campo>[0]` del 422 con
+  `<x-field-error key="…">` bajo el campo, sin `role`, sin `aria-live` y sin
+  `bg-red-50` (el aviso global sigue siendo el único anuncio de la lista; solo
+  la home pasa `alert`). El estado vive en `fieldErrors` de `list.js`, no en el
+  ítem (`normalize()` lo reemplaza en cada sync), con claves `rename`,
+  `currency`, `budget`, `newName`, `newQuantity`, `newPrice`, `newAuthor` e
+  `item:<id>:name|quantity|price`; la lógica, en `list/validation.js`. Cada campo
+  con error lleva `:aria-invalid` y `:aria-describedby` hacia el id del error, y
+  escribir lo limpia. `id` reservados: `#rename-error`, `#currency-error`,
+  `#budget-error`, `#new-item-error`, `#new-quantity-error`, `#new-price-error`,
+  `#added-by-error`, `#item-error-name-<id>`, `#item-error-quantity-<id>`,
+  `#item-error-price-<id>` y `#list-name-error` (home). Los formularios de
+  renombrar, moneda y alta llevan `novalidate`. Los editores de la fila cierran
+  solo al éxito del servidor; con un error visible el borrador solo se reenvía
+  con Enter (no al salir del campo) y Escape lo restaura. `guarded` descarta un
+  segundo envío del mismo campo en vuelo, y `focusFirstError` mueve el foco solo
+  en un envío explícito. Detalle en `docs/ui-guidelines.md`.
 - **Componentes Blade** (`resources/views/components/`: `notice`,
-  `undo-notice`, `menu-item`, `empty-state`, `text-input`, `button.primary`,
-  `button.cancel`): la variante va por prop con clases literales y `class`
+  `undo-notice`, `menu-item`, `empty-state`, `text-input`, `field-error`,
+  `button.primary`, `button.cancel`): la variante va por prop con clases literales y `class`
   solo añade; una variante desconocida lanza excepción. Los atributos
   dinámicos de Alpine se escriben `::attr` y sus expresiones llevan solo
   comillas simples; las directivas sin valor (`x-sort:handle`,
@@ -296,7 +318,7 @@ documento derivado de los artefactos, tras aprobar una propuesta.
 
 - **Numeración `specs/NNN`**: contador propio de `specs/`, tres dígitos,
   monótono, sin reutilizar números borrados. Empieza en `001`; la próxima
-  feature es `010`. No es el ordinal del roadmap ni un RF histórico.
+  feature es `011`. No es el ordinal del roadmap ni un RF histórico.
 - Docs profile: lite
 - **Verificación como puerta**: ninguna tarea se marca `[x]` sin
   `php artisan test` en verde y, si tocó `resources/js/`, también
