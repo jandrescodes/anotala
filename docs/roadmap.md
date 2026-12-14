@@ -56,7 +56,7 @@
   alineados con las plantillas SDD. 158 Pest + 39 Playwright.
 
 - **Audit en el CI y monitor sobre `/up`** — job `audit` en `ci.yml`
-  (`composer audit --locked` y `npm audit --omit=dev`; el audit completo de npm
+  (`composer audit --locked` y `pnpm audit --prod`; el audit completo de pnpm
   falla hoy por advisories en dependencias de desarrollo: `concurrently` y
   `follow-redirects`) y sección "Monitoreo externo" en `docs/deploy.md`. Sin
   spec ni release propio. Pendiente manual: dar de alta el monitor.
@@ -161,9 +161,18 @@ persistentes.
   (renombrar, moneda, presupuesto): el servidor ya valida con Form Requests y la
   home avisa con el nombre vacío. Solo merece spec si la auditoría encuentra
   huecos reales.
-- **Versión del próximo release** — `[Sin publicar]` trae el logo nuevo y el
-  tooling (pnpm y `concurrently`): 1.9.0. El job `deploy` con pnpm se estrena
-  en ese release.
+- **Versión del próximo release** — `[Sin publicar]` (1.9.0) trae el logo
+  nuevo, pnpm, Node 26 con el job `Build` en el CI, las cabeceras `nosniff` y
+  anti-enmarcado, el arreglo de «Mis listas» y las dependencias sin avisos. El
+  job `deploy` con pnpm se estrena en ese release. Pendiente antes de
+  publicarlo: dar de alta el monitor de `/up`. La IP real detrás del CDN se
+  verificó en producción (2026-12-12): `REMOTE_ADDR` ya es la del visitante, así
+  que no hace falta configurar `trustProxies`.
+- **Subir de PHP 8.2** — PHP 8.2 pierde el soporte de seguridad el 31-dic-2026
+  y Laravel 12 recibe parches hasta el 24-feb-2027. Exige cambiar antes la
+  constitución y hacer una spec; liberaría el pin de Pint (y quitar el aviso
+  ignorado en `composer.json`) y permitiría Pest 4. Hostinger ya ofrece 8.3 a
+  8.5.
 
 Descartado a propósito (no recomendado para una lista familiar en hosting
 compartido): categorías de ítems, historial de compras, notificaciones push y

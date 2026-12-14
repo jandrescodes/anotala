@@ -1,7 +1,8 @@
 # Despliegue — Lista de compras familiar
 
 Destino: **hosting compartido Premium de Hostinger** (sin procesos persistentes,
-sin colas, sin scheduler, sin cron). PHP 8.2, MySQL.
+sin colas ni scheduler propio; solo el cron de hPanel de las listas
+abandonadas). PHP 8.2, MySQL.
 
 El despliegue lo hace el workflow **`.github/workflows/deploy.yml`**: construye
 en el runner de GitHub Actions y sube los archivos **por `rsync` sobre SSH**. El
@@ -163,7 +164,9 @@ rsync -az --delete \
   --exclude='.git/' --exclude='.github/' --exclude='docs/' --exclude='specs/' \
   --exclude='tests/' --exclude='node_modules/' \
   --exclude='.env' --include='.env.production.example' --exclude='.env.*' \
-  --exclude='/storage/' --exclude='playwright.config.js' --exclude='phpunit.xml' \
+  --exclude='/storage/' --exclude='auth.json' --exclude='playwright.config.js' \
+  --exclude='phpunit.xml' --exclude='/AGENTS.md' --exclude='/CLAUDE.md' \
+  --exclude='/README.md' --exclude='/CHANGELOG.md' \
   ./ <user>@<host>:<APP_PATH>/
 ssh -p 65002 <user>@<host> "cd <APP_PATH> && php artisan migrate --force && \
   php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan optimize"

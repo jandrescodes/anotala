@@ -8,7 +8,7 @@ es estable: specs y planes la citan.
 2. **La spec manda**: nada se implementa si no está en la spec activa. Si falta una
    decisión, se detiene el trabajo y se pregunta.
 3. **Verificación como puerta**: cada tarea termina con `php artisan test` (Pest) y,
-   si toca `resources/js/`, `npx playwright test` en verde. Nunca avanzar en rojo.
+   si toca `resources/js/`, `pnpm exec playwright test` en verde. Nunca avanzar en rojo.
 4. **Sin autenticación**: no hay usuarios, login ni roles. El `slug` no adivinable
    es la única llave de acceso; añadir auth exige cambiar esta constitución antes.
 5. **Hosting compartido**: sin WebSockets, procesos persistentes, colas ni
