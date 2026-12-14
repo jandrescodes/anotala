@@ -84,3 +84,26 @@ it('renders a text input as text with the shared styles and untouched Alpine att
         ->toContain(':aria-expanded="open"')
         ->toContain('w-full');
 });
+
+it('renders a field error bound to its key without role or background', function () {
+    $html = Blade::render('<x-field-error key="\'rename\'" id="rename-error" />');
+
+    expect($html)->toContain('<p ')
+        ->toContain('id="rename-error"')
+        ->toContain('x-show="fieldError(\'rename\')"')
+        ->toContain('x-text="fieldError(\'rename\')"')
+        ->toContain('text-red-600 dark:text-red-400')
+        ->not->toContain('role=')
+        ->not->toContain('bg-red-50');
+});
+
+it('renders a field error as an alert only when asked to', function () {
+    $html = Blade::render('<x-field-error key="\'name\'" alert />');
+
+    expect($html)->toContain('role="alert"')->not->toContain('bg-red-50');
+});
+
+it('fails to render a field error with an unknown alert value', function () {
+    expect(fn () => Blade::render('<x-field-error key="\'name\'" alert="inexistente" />'))
+        ->toThrow(ViewException::class, 'Unknown field-error alert [inexistente]');
+});
