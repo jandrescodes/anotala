@@ -7,8 +7,20 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-19
+
+### Seguridad
+
+- `symfony/*` 7.4.26 → 7.4.27 y `guzzlehttp/guzzle` 7.18.0 → 7.19.1 cierran los
+  avisos nuevos de `composer audit` (`http-foundation`, `http-kernel`,
+  `routing`, `mime`, `mailer`, `error-handler` y `guzzle`). El job `Audit` del CI
+  fallaba por ellos.
+
 ### Cambiado
 
+- Dependencias de desarrollo al día: `larastan` 3.16.0, `laravel/sail` 1.72.0,
+  `@playwright/test` 1.66.0 y `vite` 8.4.3.
+- **README.** Insignia de versión, índice, sección «Cómo funciona» y pie renovados.
 - **Documentación.** Los enlaces del repositorio apuntan al repositorio
   renombrado `anotala`. Las specs 001 a 005, 007 y 009 registran la verificación
   manual que el usuario hizo en celulares físicos (2026-12-19): demo en dos
@@ -508,6 +520,8 @@ compartida" (spec, plan, tareas y validación en `specs/001-lista-compras-famili
   `users`/`sessions`/`password_reset_tokens`/`personal_access_tokens`/`jobs`,
   dependencia `laravel/sanctum` y ruta `GET /user` (RF-30).
 
+[Unreleased]: https://github.com/jandrescodes/anotala/compare/1.9.1...HEAD
+[1.9.1]: https://github.com/jandrescodes/anotala/compare/1.9.0...1.9.1
 [1.9.0]: https://github.com/jandrescodes/anotala/compare/1.8.0...1.9.0
 [1.6.1]: https://github.com/jandrescodes/anotala/compare/1.6.0...1.6.1
 [1.6.0]: https://github.com/jandrescodes/anotala/compare/1.5.0...1.6.0
