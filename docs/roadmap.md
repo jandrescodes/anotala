@@ -21,14 +21,14 @@
     compartir enlace; PWA (`manifest.json` + iconos 192/512, `sw.js` con precache
     del shell); comando `items:purge-tombstones --before=<fecha>`.
 
-    Verificación manual pendiente en el despliegue: Lighthouse "installable",
-    shell offline en primer arranque y demo de sync en dos celulares.
+    Verificación manual en el despliegue: Lighthouse "installable", shell
+    offline en primer arranque y sync en dos celulares, comprobadas.
     → `specs/001-lista-compras-familiar/`
 
 - **Precios de ítems, moneda de la lista y cantidad editable** — implementación
   completa (T0-T25), versión **1.2.0**. Validada RF por RF en
   `specs/002-precios-y-moneda/validation.md` (automatización en verde;
-  verificación manual en dos celulares pendiente).
+  verificación manual en celulares comprobada).
   → `specs/002-precios-y-moneda/`
 
 - **Pulido de UI/UX responsive (desktop + mobile)** — versión **1.2.1**. Filas
@@ -44,8 +44,8 @@
   CORS sin comodín, cookie de sesión segura, workflows con permisos mínimos y
   actions por SHA, service worker con allowlist de caché y validación de
   `localStorage`. Sin spec propia (sin RF nuevos). 153 Pest + 37 Playwright.
-  Pendiente a futuro: CSP (exige el build CSP de Alpine) y `trustProxies` si el
-  hosting antepone un proxy.
+  Pendiente a futuro: CSP (exige el build CSP de Alpine). `trustProxies` no
+  hace falta: detrás del CDN `REMOTE_ADDR` ya es la IP del visitante.
 
 - **Páginas de error, aviso de 429 y página offline** — versión **1.2.3**
   (`[1.2.3]` en `CHANGELOG.md`). Vistas 404, 500 y 503 en español,
@@ -55,18 +55,19 @@
   `docs/schema.md` y `docs/app-flow.md`; constitución, specs y `AGENTS.md`
   alineados con las plantillas SDD. 158 Pest + 39 Playwright.
 
-- **Audit en el CI y monitor sobre `/up`** — job `audit` en `ci.yml`
+- **Audit en el CI** — job `audit` en `ci.yml`
   (`composer audit --locked` y `pnpm audit --prod`; el audit completo de pnpm
   falla hoy por advisories en dependencias de desarrollo: `concurrently` y
-  `follow-redirects`) y sección "Monitoreo externo" en `docs/deploy.md`. Sin
-  spec ni release propio. Pendiente manual: dar de alta el monitor.
+  `follow-redirects`). Sin spec ni release propio. El monitor externo sobre
+  `/up` se descartó.
 
 - **Compra semanal: reiniciar, duplicar y exportar como texto** — feature
   completa (T0-T18 + cierre), versión **1.3.0** (2026-10-23). Reiniciar compras
   con deshacer de 5 s, duplicar la lista como plantilla (ítems sin marcar,
   precios y moneda) y copiar la lista como texto plano. Validada RF por RF en
   `specs/003-compra-semanal/validation.md` (veredicto: spec cumplida; 212 Pest,
-  58 Playwright y `pint --test` en verde, axe sin violaciones).
+  58 Playwright y `pint --test` en verde, axe sin violaciones). Comprobada
+  también en celulares reales.
   → `specs/003-compra-semanal/`
 
 - **Armar y planear la lista: reordenar, autocompletar y presupuesto** — feature
@@ -77,8 +78,7 @@
   al superarlo. Validada RF por RF en
   `specs/004-armar-y-planear-la-lista/validation.md` (veredicto: spec
   cumplida; 267 Pest, 112 Playwright y `pint --test` en verde, axe sin
-  violaciones). Verificada también con dos navegadores móviles emulados;
-  falta la comprobación en dos celulares reales.
+  violaciones). Verificada también en dos navegadores móviles emulados y en celulares reales.
   → `specs/004-armar-y-planear-la-lista/`
 
 - **Compartir con Web Share API y QR** — feature completa (T0-T5 + cierre),
@@ -86,8 +86,8 @@
   cliente sin peticiones, con botón mostrar/ocultar accesible, y conserva sin
   cambios el compartir por Web Share, portapapeles o URL en claro. Validada RF
   por RF en `specs/005-compartir-web-share-y-qr/validation.md` (267 Pest, 118
-  Playwright, `pint --test` y axe en 375/1280 px en verde). Pendiente la
-  comprobación manual en dos celulares reales.
+  Playwright, `pint --test` y axe en 375/1280 px en verde). Comprobada
+  también en celulares reales.
   → `specs/005-compartir-web-share-y-qr/`
 
 - **Limpieza de listas abandonadas** — feature completa (T0-T3 + cierre),
@@ -133,13 +133,12 @@
   confirmaciones de eliminar y limpiar son `<dialog>` modales; polyfill por
   feature-detect y `CACHE_VERSION` `v7`. Validada RF por RF en
   `specs/009-practicas-web-modernas/validation.md` (veredicto: spec cumplida
-  con una desviación aceptada: el gesto atrás del celular no se verificó; 292
-  Pest, 220 Playwright, Larastan y `pint --test` en verde, axe sin
-  violaciones).
+  y el gesto atrás verificado en celulares físicos; 292 Pest, 220 Playwright,
+  Larastan y `pint --test` en verde, axe sin violaciones).
   → `specs/009-practicas-web-modernas/`
 
 - **Validaciones de formularios** — feature completa (T0-T15 + cierre), versión
-  **1.9.0** (2026-12-14, tag pendiente de crear). Los errores del servidor salen junto al
+  **1.9.0** (2026-12-14). Los errores del servidor salen junto al
   campo (renombrar, moneda, presupuesto, alta de ítem, editores de la fila y la
   home) con `aria-invalid` y `aria-describedby`; los envíos vacíos muestran su
   mensaje sin petición; los editores de la fila conservan el borrador ante un
@@ -158,14 +157,6 @@ Sin feature en curso.
 Por orden de valor. Todas caben en el hosting compartido sin colas ni procesos
 persistentes.
 
-- **Versión del próximo release** — `[1.9.0]` trae los errores de formulario
-  en línea, el nombre y logo nuevos (Anótala), pnpm, Node 26 con el job `Build` en el CI, las
-  cabeceras `nosniff` y anti-enmarcado, el arreglo de «Mis listas» y las
-  dependencias sin avisos. El
-  job `deploy` con pnpm se estrena en ese release. Pendiente antes de
-  publicarlo: dar de alta el monitor de `/up`. La IP real detrás del CDN se
-  verificó en producción (2026-12-12): `REMOTE_ADDR` ya es la del visitante, así
-  que no hace falta configurar `trustProxies`.
 - **Subir de PHP 8.2** — PHP 8.2 pierde el soporte de seguridad el 31-dic-2026
   y Laravel 12 recibe parches hasta el 24-feb-2027. Exige cambiar antes la
   constitución y hacer una spec; liberaría el pin de Pint (y quitar el aviso

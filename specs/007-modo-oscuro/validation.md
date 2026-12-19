@@ -51,7 +51,7 @@ Ninguno. Todos los RF tienen verificación automatizada.
 
 ## Notes
 
-- Verificación manual pendiente (no es criterio de la spec): arranque de la PWA y escaneo del QR en un celular con tema oscuro.
+- Verificación manual (no es criterio de la spec) hecha por el usuario en celulares físicos (2026-12-19): el QR se escanea bien en modo oscuro; el destello claro del arranque de la PWA es una limitación aceptada (ver Known limits).
 - Fuera del alcance del tema, detectados al auditar y no corregidos para no cambiar el markup claro: el input de nombre en edición inline no tiene `<label>` (axe `label`, se omite solo esa regla en ese paso del spec) y el botón «Agregar» mide 42 px (sin `min-h-11`; excluido del chequeo de 44 px).
 - El RF-2 se verifica por construcción (solo se añaden tokens `dark:`) y por regresión (suite previa más aserciones de estilos computados), no con una comparación píxel a píxel antes/después.
 - `docs/schema.md`: `unchanged`; la feature no toca migraciones ni modelos.

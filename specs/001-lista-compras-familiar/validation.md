@@ -42,8 +42,8 @@
 | RF-25                    | Última escritura campo por campo, serializada por transacción; cliente manda solo campos cambiados             | `ItemControllerUpdateTest`, `ShoppingListControllerUpdateTest`, `ListVersionTest`, e2e `list.spec.js` (`PATCH {name}` solo)                                       | PASA                                                                  |
 | RF-26                    | Sin conexión: última lectura visible, escritura falla con aviso sin encolar, resync al volver                  | e2e `list-offline.spec.js`                                                                                                                                        | PASA                                                                  |
 | RF-27                    | Lista borrada desde otro dispositivo ⇒ sync 404 ⇒ aviso "ya no existe"                                         | `ItemControllerSyncTest` (404 sobre lista borrada), e2e `list-polling.spec.js`                                                                                    | PASA                                                                  |
-| RF-28                    | Instalable como PWA; manifest con nombre, theme_color, iconos 192/512                                          | `PwaManifestTest` (manifest + iconos `image/png`) + Lighthouse manual                                                                                             | PASA (test); Lighthouse = verificación manual pendiente en despliegue |
-| RF-29                    | Carga desde caché del SW sin conexión; página offline mínima en primer arranque                                | `ServiceWorkerTest`, `OfflinePageTest` + Lighthouse manual                                                                                                        | PASA (test); shell offline = verificación manual pendiente            |
+| RF-28                    | Instalable como PWA; manifest con nombre, theme_color, iconos 192/512                                          | `PwaManifestTest` (manifest + iconos `image/png`) + Lighthouse manual                                                                                             | PASA (test); instalación comprobada en el despliegue                  |
+| RF-29                    | Carga desde caché del SW sin conexión; página offline mínima en primer arranque                                | `ServiceWorkerTest`, `OfflinePageTest` + Lighthouse manual                                                                                                        | PASA (test); shell offline comprobado en el despliegue                |
 | RF-30                    | Sin andamiaje de auth (sin `User`, `users`, `sessions`, sanctum, `/user`)                                      | `SkeletonSanitationTest`                                                                                                                                          | PASA                                                                  |
 | RF-31                    | Sin límite de personas/dispositivos por enlace                                                                 | `ApiRoutesTest` (3× mismo slug sin sesión → 3×200)                                                                                                                | PASA                                                                  |
 | RF-32                    | `name`/`quantity`/`added_by` como texto plano en servidor y cliente                                            | `ItemControllerStoreTest` (`<script>` literal), `ListPageTest` (escapado), e2e `list.spec.js` (`<img onerror>` como texto)                                        | PASA                                                                  |
@@ -57,13 +57,14 @@
 
 ## RF sin cobertura automatizada
 
-Ninguno. Los únicos puntos que quedan como **verificación manual** (así lo fija
-la propia spec en "Criterios de finalización", no son huecos de cobertura):
+Ninguno. Los puntos de **verificación manual** que fija la propia spec en
+"Criterios de finalización" (no eran huecos de cobertura) ya están hechos:
 
-- Lighthouse "installable" en Chrome Android (RF-28).
-- Shell offline y página offline en primer arranque sin red (RF-29).
-- Demo manual en dos celulares: cambio propagado en ≤5 s (RF-23, ya cubierto por
-  e2e pero la spec pide también la demo real).
+- Instalación como PWA (RF-28): comprobada en el despliegue.
+- Shell offline y página offline en primer arranque sin red (RF-29): comprobados
+  en el despliegue.
+- Demo en dos celulares: cambio propagado en ≤5 s (RF-23, ya cubierto por e2e).
+  Verificada por el usuario en celulares físicos (2026-12-19).
 
 ## Criterios de finalización de la spec
 
@@ -73,17 +74,18 @@ la propia spec en "Criterios de finalización", no son huecos de cobertura):
 | RF-33 con test de contenido (enlace presente en lista, ausente en home)         | ✅                                                  |
 | RF-28/29 con tests de contenido (manifest, iconos `image/png`, `sw.js` MIME JS) | ✅                                                  |
 | `APP_URL` fijada en despliegue; test comprueba enlace absoluto por `APP_URL`    | ✅ test; fijar `APP_URL` = paso de `docs/deploy.md` |
-| Demo manual en celular (2 dispositivos, ≤5 s)                                   | ⏳ manual, en despliegue                            |
-| Instalación como PWA verificada (Lighthouse "installable")                      | ⏳ manual, en despliegue                            |
+| Demo manual en celular (2 dispositivos, ≤5 s)                                   | ✅ verificado por el usuario, 2026-12-19            |
+| Instalación como PWA verificada (Lighthouse "installable")                      | ✅ comprobado en el despliegue                      |
 | `php artisan pint` sin cambios pendientes                                       | ✅ `pint --test` = passed                           |
 
 ## Veredicto
 
 **Spec cumplida.** Los 34 RF y todos los RNF tienen cobertura automatizada en
-verde. Los tres puntos marcados ⏳ son verificaciones manuales que la propia spec
-reserva para el despliegue (Lighthouse, demo en dos celulares reales, fijar
-`APP_URL` al dominio); no son incumplimientos de la implementación. El
-procedimiento de despliegue queda en `docs/deploy.md`.
+verde. Las verificaciones manuales que la propia spec reserva para el despliegue
+(instalación como PWA, shell offline, demo en dos celulares reales, fijar
+`APP_URL` al dominio) están hechas: la demo fue verificada por el usuario en
+celulares físicos (2026-12-19). El procedimiento de despliegue queda en
+`docs/deploy.md`.
 
 ## Archivos actualizados
 

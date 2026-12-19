@@ -7,7 +7,7 @@
 
 **PWA de listas compartidas (compras, tareas, viajes…), sin cuentas de usuario.**
 
-[![CI](https://github.com/jandrescodes/shopping-list/actions/workflows/ci.yml/badge.svg)](https://github.com/jandrescodes/shopping-list/actions/workflows/ci.yml)
+[![CI](https://github.com/jandrescodes/anotala/actions/workflows/ci.yml/badge.svg)](https://github.com/jandrescodes/anotala/actions/workflows/ci.yml)
 ![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
@@ -84,8 +84,8 @@ la **única llave de acceso**: no hay registro, login ni contraseñas.
 ## Instalación
 
 ```bash
-git clone https://github.com/jandrescodes/shopping-list.git
-cd shopping-list
+git clone https://github.com/jandrescodes/anotala.git
+cd anotala
 
 composer install
 pnpm install

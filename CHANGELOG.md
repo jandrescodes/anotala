@@ -5,6 +5,18 @@ Todos los cambios notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Cambiado
+
+- **Documentación.** Los enlaces del repositorio apuntan al repositorio
+  renombrado `anotala`. Las specs 001 a 005, 007 y 009 registran la verificación
+  manual que el usuario hizo en celulares físicos (2026-12-19): demo en dos
+  celulares, escaneo del QR también en modo oscuro, pegado del texto copiado en
+  WhatsApp y gesto atrás de las confirmaciones. `docs/deploy.md` avisa que una PWA
+  ya instalada conserva el nombre y el icono viejos tras un renombrado y que su
+  pantalla de arranque no sigue el tema oscuro.
+
 ## [1.9.0] - 2026-12-14
 
 ### Añadido
@@ -496,13 +508,13 @@ compartida" (spec, plan, tareas y validación en `specs/001-lista-compras-famili
   `users`/`sessions`/`password_reset_tokens`/`personal_access_tokens`/`jobs`,
   dependencia `laravel/sanctum` y ruta `GET /user` (RF-30).
 
-[1.9.0]: https://github.com/jandrescodes/shopping-list/compare/1.8.0...1.9.0
-[1.6.1]: https://github.com/jandrescodes/shopping-list/compare/1.6.0...1.6.1
-[1.6.0]: https://github.com/jandrescodes/shopping-list/compare/1.5.0...1.6.0
-[1.4.0]: https://github.com/jandrescodes/shopping-list/compare/1.3.0...1.4.0
-[1.2.3]: https://github.com/jandrescodes/shopping-list/compare/1.2.2...1.2.3
-[1.2.2]: https://github.com/jandrescodes/shopping-list/compare/1.2.1...1.2.2
-[1.2.1]: https://github.com/jandrescodes/shopping-list/compare/1.2.0...1.2.1
-[1.2.0]: https://github.com/jandrescodes/shopping-list/compare/1.1.0...1.2.0
-[1.1.0]: https://github.com/jandrescodes/shopping-list/compare/1.0.0...1.1.0
-[1.0.0]: https://github.com/jandrescodes/shopping-list/releases/tag/1.0.0
+[1.9.0]: https://github.com/jandrescodes/anotala/compare/1.8.0...1.9.0
+[1.6.1]: https://github.com/jandrescodes/anotala/compare/1.6.0...1.6.1
+[1.6.0]: https://github.com/jandrescodes/anotala/compare/1.5.0...1.6.0
+[1.4.0]: https://github.com/jandrescodes/anotala/compare/1.3.0...1.4.0
+[1.2.3]: https://github.com/jandrescodes/anotala/compare/1.2.2...1.2.3
+[1.2.2]: https://github.com/jandrescodes/anotala/compare/1.2.1...1.2.2
+[1.2.1]: https://github.com/jandrescodes/anotala/compare/1.2.0...1.2.1
+[1.2.0]: https://github.com/jandrescodes/anotala/compare/1.1.0...1.2.0
+[1.1.0]: https://github.com/jandrescodes/anotala/compare/1.0.0...1.1.0
+[1.0.0]: https://github.com/jandrescodes/anotala/releases/tag/1.0.0

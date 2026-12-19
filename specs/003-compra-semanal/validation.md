@@ -79,11 +79,11 @@ Ninguno. La brecha de RF-25 (ítems borrados) se cerró con el test "un ítem bo
 
 ## Verdict
 
-**Spec cumplida.** Los 26 RF (incluidos RF-4a, RF-7a y RF-22a) tienen evidencia automática en verde: 212 Pest, 58 Playwright, Pint limpio y axe sin violaciones a 375 y 1280 px. La primera pasada dejó una brecha en RF-25 (ítems borrados); se cerró con un test e2e y se repitió el recorrido. La verificación manual se hizo con dos pestañas a 390 px en el navegador del MCP de Playwright (reinicio visto en 3,4 s, deshacer con cambio ajeno, duplicar y copiar como texto), no en celulares reales.
+**Spec cumplida.** Los 26 RF (incluidos RF-4a, RF-7a y RF-22a) tienen evidencia automática en verde: 212 Pest, 58 Playwright, Pint limpio y axe sin violaciones a 375 y 1280 px. La primera pasada dejó una brecha en RF-25 (ítems borrados); se cerró con un test e2e y se repitió el recorrido. La verificación manual se hizo con dos pestañas a 390 px en el navegador del MCP de Playwright (reinicio visto en 3,4 s, deshacer con cambio ajeno, duplicar y copiar como texto) y después el usuario la repitió en celulares físicos (2026-12-19), incluido el pegado del texto copiado en WhatsApp.
 
 ## Notes
 
-- Verificación manual hecha con navegador emulado (dos pestañas a 390 px) y con dos contextos Pixel 7 de Playwright; no se probó en celulares físicos ni el pegado en una app de mensajes.
+- Verificación manual hecha con navegador emulado (dos pestañas a 390 px) y con dos contextos Pixel 7 de Playwright; además, verificada por el usuario en celulares físicos (2026-12-19), incluido el pegado del texto copiado en WhatsApp.
 - axe-core se ejecutó fuera del proyecto, según `docs/ui-guidelines.md`; no queda un spec de axe permanente en `tests/e2e`.
 
 ## Updated files

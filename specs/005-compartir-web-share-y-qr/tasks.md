@@ -86,7 +86,8 @@ _Checkboxes sueltos, fuera de la numeración `Tn` — no se implementan con
       abrir en el segundo navegador la URL codificada por el QR, confirmar que
       ambos acceden a la misma lista, que el polling sincroniza un ítem y que
       "Compartir enlace" conserva su comportamiento.
-      La cámara y el escaneo óptico en dos celulares físicos quedan pendientes.
+      La cámara y el escaneo óptico del QR en celulares físicos fueron verificados
+      por el usuario (2026-12-19).
 
 ## Cobertura RF → tarea
 

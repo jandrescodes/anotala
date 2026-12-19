@@ -49,8 +49,8 @@
 ## Elementos fuera de la automatización
 
 - La verificación manual en dos celulares físicos (precio y total, cambio de
-  moneda entre dispositivos y cantidad a 320 px) queda pendiente. No se marca
-  como realizada sin evidencia de dispositivos reales.
+  moneda entre dispositivos y cantidad a 320 px) fue hecha por el usuario en
+  celulares físicos (2026-12-19).
 - No se añadió una convención nueva a `AGENTS.md`; las convenciones descubiertas
   ya estaban documentadas y se respetaron.
 
@@ -63,14 +63,14 @@
 - [x] `npm run build`: compilación correcta.
 - [x] `vendor/bin/pint --test`: sin cambios pendientes.
 - [x] `git diff --check`: sin errores.
-- [ ] Verificación manual en dos celulares físicos.
+- [x] Verificación manual en dos celulares físicos (usuario, 2026-12-19).
 
 ## Veredicto
 
-**Spec cumplida en automatización; verificación manual pendiente.** La
-implementación satisface RF-1–RF-28 y los requisitos no funcionales cubiertos
-por código y pruebas. Solo queda ejecutar la comprobación operativa en dos
-celulares reales antes de declarar cerrada toda la checklist de la feature.
+**Spec cumplida.** La implementación satisface RF-1–RF-28 y los requisitos no
+funcionales cubiertos por código y pruebas, y la comprobación operativa en dos
+celulares reales fue verificada por el usuario (2026-12-19): la checklist de la
+feature queda cerrada.
 
 ## Archivos actualizados
 

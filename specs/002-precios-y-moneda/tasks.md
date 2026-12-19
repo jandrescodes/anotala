@@ -261,10 +261,11 @@ _Checkboxes sueltos, fuera de la numeración `Tn` — no se implementan con
 - [x] `docs/roadmap.md`: la feature 002 anotada como en curso con su rango `Tn`
       mientras avanzaba, y movida a "Hecho ✅" por `/sdd:validate`.
 - [x] CHANGELOG: entrada de la feature al cerrarla (versión siguiente a `1.0.0`).
-- [ ] Verificación manual en dos celulares: anotar un precio revisando el total
+- [x] Verificación manual en dos celulares: anotar un precio revisando el total
       antes de pagar, cambiar la moneda viendo que el otro celular se actualiza
       solo, y anotar la cantidad de un ítem en un celular a 320 px de ancho
-      viéndola llegar al otro.
+      viéndola llegar al otro. Verificado por el usuario en celulares físicos
+      (2026-12-19).
 - [x] Convenciones descubiertas durante la implementación anotadas en
       `AGENTS.md` sobre la marcha, no en el cierre.
 
