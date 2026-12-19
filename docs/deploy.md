@@ -200,31 +200,33 @@ deploy la cachea, pero un cambio manual no).
 
 ## Verificación post-despliegue (manual)
 
-- [ ] `https://<dominio>/` carga y muestra el formulario de crear lista.
-- [ ] `GET https://<dominio>/up` → 200 (health check de Laravel).
-- [ ] `GET https://<dominio>/.env`, `/composer.json` y `/artisan` → 403/404
+- [x] `https://<dominio>/` carga y muestra el formulario de crear lista.
+- [x] `GET https://<dominio>/up` → 200 (health check de Laravel).
+- [x] `GET https://<dominio>/.env`, `/composer.json` y `/artisan` → 403/404
       (confirma que el document root es `app/public` y no la raíz de la app).
-- [ ] Crear una lista → el enlace devuelto arranca por `https://<dominio>/l/`.
-- [ ] Lighthouse (Chrome Android o DevTools) sobre `/l/{slug}`: **"installable"**.
-- [ ] Abrir la lista con conexión, luego cortar la red: el shell y la última
+- [x] Crear una lista → el enlace devuelto arranca por `https://<dominio>/l/`.
+- [x] Lighthouse (Chrome Android o DevTools) sobre `/l/{slug}`: **"installable"**.
+- [x] Abrir la lista con conexión, luego cortar la red: el shell y la última
       lectura siguen visibles (service worker).
-- [ ] Primer arranque sin conexión (perfil nuevo, sin caché): se ve la página
+- [x] Primer arranque sin conexión (perfil nuevo, sin caché): se ve la página
       `/offline` mínima.
-- [ ] Demo en dos celulares: agregar / marcar / editar / borrar un ítem en uno y
+- [x] Demo en dos celulares: agregar / marcar / editar / borrar un ítem en uno y
       verlo en el otro en ≤ 5 s.
-- [ ] Tras el despliegue de 1.4.0: la migración de `items.position` y
+- [x] Tras el despliegue de 1.4.0: la migración de `items.position` y
       `shopping_lists.budget` se aplicó (`php artisan migrate:status`) y las listas
       existentes se ven en el mismo orden de antes.
-- [ ] Reordenar un ítem en un celular (arrastrando el asa) y verlo en el otro en
+- [x] Reordenar un ítem en un celular (arrastrando el asa) y verlo en el otro en
       ≤ 5 s; fijar un presupuesto y ver el aviso al pasarse.
-- [ ] `GET /robots.txt` contiene `Disallow: /l/`; `GET /l/{slug}` responde con
+- [x] `GET /robots.txt` contiene `Disallow: /l/`; `GET /l/{slug}` responde con
       `X-Robots-Tag: noindex, nofollow`.
-- [ ] `php artisan lists:purge-inactive` responde `Listas purgadas: 0` (o un
+- [x] `php artisan lists:purge-inactive` responde `Listas purgadas: 0` (o un
       conteo) sin el error de `SHOPPING_LIST_INACTIVE_MONTHS`; el job
       `fGLEKPsN2B` sigue activo en hPanel → Cron Jobs.
 
-## Monitoreo externo
+## Renombrar la app con la PWA ya instalada
 
-Un monitor gratuito (p. ej. UptimeRobot, intervalo de 5 min) sobre
-`GET https://<dominio>/up` espera 200 y avisa por correo si Hostinger cae. No
-requiere código ni secretos en el repo.
+Al cambiar el nombre o el icono, una PWA ya instalada conserva los viejos: iOS
+nunca los actualiza y Android tarda en hacerlo. Hay que desinstalarla y volver a
+instalarla. La pantalla de arranque (splash) no sigue el tema oscuro: el
+manifest tiene un único `background_color` y no admite una variante oscura, así
+que muestra un destello claro.
