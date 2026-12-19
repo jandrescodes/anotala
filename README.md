@@ -8,12 +8,19 @@
 **PWA de listas compartidas (compras, tareas, viajes…), sin cuentas de usuario.**
 
 [![CI](https://github.com/jandrescodes/anotala/actions/workflows/ci.yml/badge.svg)](https://github.com/jandrescodes/anotala/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jandrescodes/anotala?label=versi%C3%B3n)](https://github.com/jandrescodes/anotala/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-instalable-5A0FC8?logo=pwa&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-Pest%203.8%20%2B%20Playwright-25A162?logo=pest&logoColor=white)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
+
+[Características](#características) ·
+[Cómo funciona](#cómo-funciona) ·
+[Instalación](#instalación) ·
+[Documentación](#documentación) ·
+[Changelog](CHANGELOG.md)
 
 </div>
 
@@ -62,6 +69,19 @@ la **única llave de acceso**: no hay registro, login ni contraseñas.
   y límites de tasa por IP.
 - **Hosting compartido.** Sin colas, schedulers ni procesos persistentes:
   corre en un plan de hosting compartido estándar.
+
+## Cómo funciona
+
+| Tema           | Decisión                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| Acceso         | El `slug` no adivinable de la URL (`/l/{slug}`) es la única llave; no hay usuarios ni sesiones.  |
+| Sincronización | Cada escritura sube un contador de versión por lista; los clientes piden el delta con un cursor. |
+| Conflictos     | Escrituras parciales por campo, con versionado optimista: gana la última por campo.              |
+| Sin conexión   | El service worker guarda el shell y la última lectura; las escrituras exigen red.                |
+| Despliegue     | El runner construye `vendor/` y `public/build/` y los sube por `rsync` sobre SSH.                |
+
+El detalle está en [`docs/schema.md`](docs/schema.md), [`docs/app-flow.md`](docs/app-flow.md)
+y [`docs/deploy.md`](docs/deploy.md).
 
 ## Stack
 
@@ -162,8 +182,10 @@ hasta que la fase de validación deja su `validation.md`.
 
 ## Licencia
 
+Distribuido bajo la licencia [MIT](LICENSE).
+
 <div align="center">
 
-[MIT](LICENSE) &nbsp;·&nbsp; Hecho con ❤️ en Santa Cruz de la Sierra, Bolivia
+Hecho con ❤️ en Santa Cruz de la Sierra, Bolivia
 
 </div>
