@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08
 
-Veredicto: **spec cumplida, con una desviación aceptada por el usuario (2026-12-07)**. Los 24 RF pasan salvo la mitad de RF-11 que corresponde al gesto atrás del celular: no es verificable en Chromium de escritorio (`page.goBack()` navega fuera de la página) y no se probó a mano. Escape, «Cancelar» y la afirmativa de RF-11 sí están cubiertos.
+Veredicto: **spec cumplida**. Los 24 RF pasan. La mitad de RF-11 que corresponde al gesto atrás del celular no es verificable en Chromium de escritorio (`page.goBack()` navega fuera de la página); la verificó el usuario en celulares físicos (2026-12-19): el gesto atrás cierra la confirmación sin ejecutar la acción. Escape, «Cancelar» y la afirmativa de RF-11 están cubiertos por tests.
 
 ## Verificación ejecutada
 
@@ -27,7 +27,7 @@ Comandos de `AGENTS.md`, sobre el árbol final:
 | RF-8  | Confirmaciones como diálogo modal nativo             | «the delete confirmation opens as a modal…», «the purge confirmation opens as a modal…» (`:modal`); mutación `show()` los hace fallar                                      | PASS                       |
 | RF-9  | Backdrop y página inerte                             | Mismos tests (página inerte) y `dialog::backdrop` en `app.css`                                                                                                             | PASS                       |
 | RF-10 | Foco inicial en «Cancelar»                           | Mismos tests de apertura de ambas confirmaciones                                                                                                                           | PASS                       |
-| RF-11 | Escape o gesto atrás cierran sin ejecutar            | Escape: «Escape closes the delete/purge confirmation without…». Gesto atrás: `page.goBack()` navega fuera de la página en Chromium de escritorio, sin test posible         | PASS (desviación aceptada) |
+| RF-11 | Escape o gesto atrás cierran sin ejecutar            | Escape: «Escape closes the delete/purge confirmation without…». Gesto atrás: sin test posible en Chromium de escritorio; verificado por el usuario en celular (2026-12-19) | PASS                       |
 | RF-12 | Solo Escape, atrás, «Cancelar» o la afirmativa       | «clicking the backdrop does not close…» (ambas); `closedby` ausente (mutación `closedby="any"` hace fallar 2)                                                              | PASS                       |
 | RF-13 | Foco al invocador al cerrar sin ejecutar             | Escape y «Cancel closes…» de ambas: foco al botón del menú y a «Limpiar comprados»                                                                                         | PASS                       |
 | RF-14 | Acción solo con la afirmativa                        | Escape y Cancelar no eliminan ni limpian; «confirming the deletion…» y «confirming the purge…» ejecutan                                                                    | PASS                       |
@@ -44,11 +44,11 @@ Comandos de `AGENTS.md`, sobre el árbol final:
 
 ## FR sin verificación
 
-- **RF-11, gesto atrás (mitad del requisito):** sin prueba automática ni manual. Desviación aceptada por el usuario; queda como verificación manual opcional en celular (abrir cada confirmación, hacer el gesto atrás y comprobar que cierra sin ejecutar la acción y sin salir de la lista).
+- **RF-11, gesto atrás (mitad del requisito):** sin prueba automática. Verificado por el usuario en celulares físicos (2026-12-19): el gesto atrás cierra cada confirmación sin ejecutar la acción, y al eliminar una lista redirige al home.
 
 ## Criterios de finalización
 
-- [x] RF-1 a RF-24 verificados con Playwright y Pest, salvo el gesto atrás de RF-11 (ver arriba).
+- [x] RF-1 a RF-24 verificados con Playwright y Pest; el gesto atrás de RF-11 lo verificó el usuario en celular (ver arriba).
 - [x] Nuevos e2e: menú dentro del viewport en pantalla corta, Escape sin ejecutar y con foco devuelto, backdrop no cierra, reapertura tras Escape; ninguna aserción existente eliminada de los specs heredados.
 - [x] `php artisan test`, `npx playwright test`, `pint --test` y `phpstan analyse` en verde; axe sin violaciones a 375 y 1280 px en claro y oscuro.
 - [x] Mutación de la garantía sin corte: romper `@supports` o la altura máxima hace fallar el e2e.
@@ -58,7 +58,7 @@ Comandos de `AGENTS.md`, sobre el árbol final:
 
 ## Notes
 
-- Solo se corrió Chromium; Safari y Firefox no se verificaron, el polyfill no se probó en un iOS real (Safari anterior a 17, versión mínima con `popover` según MDN Browser Compat Data 8.1.12).
+- Los tests solo corren en Chromium. El usuario verificó Firefox a mano (2026-12-19); Safari/iOS sigue sin verificarse y el polyfill no se probó en un iOS real (Safari anterior a 17, versión mínima con `popover` según MDN Browser Compat Data 8.1.12).
 - La suite completa tarda unos 13 minutos; `dark-mode.spec.js` es el archivo lento.
 
 ## Updated files

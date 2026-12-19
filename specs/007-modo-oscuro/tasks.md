@@ -151,7 +151,9 @@ dark)` con body `#030712`/`#f3f4f6` y `p` `#9ca3af`; ampliar
 - [x] `docs/roadmap.md`: mover «Modo oscuro» del backlog a Hecho ✅ (lo hace
       `/sdd:validate`).
 - [x] Verificación manual en un celular con tema oscuro: arranque de la PWA y
-      escaneo del QR. <blank>
+      escaneo del QR. Verificado por el usuario en celulares físicos
+      (2026-12-19): el QR se escanea bien en oscuro; el destello claro del
+      arranque es una limitación aceptada.
 
 ## Cobertura RF → tarea
 

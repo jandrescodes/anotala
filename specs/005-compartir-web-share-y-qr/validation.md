@@ -44,12 +44,12 @@
   misma lista y sincronizaron un ítem mediante polling.
 - En el segundo navegador, «Compartir enlace» mostró el aviso existente
   «Enlace copiado».
-- Sigue pendiente la confirmación en dos celulares físicos, porque esta prueba
-  no valida cámara, enfoque ni lectura óptica del QR.
+- La cámara, el enfoque y la lectura óptica del QR, que esta prueba no valida,
+  fueron verificados por el usuario en celulares físicos (2026-12-19).
 
 ## Veredicto
 
-**Spec fulfilled (spec cumplida) en la verificación automatizada y en dos navegadores móviles
-emulados.** RF-1 a RF-8 tienen evidencia en verde y la documentación de cierre
-está actualizada. La verificación con dos celulares físicos queda pendiente
-solo para validar la cámara y el escaneo óptico.
+**Spec cumplida.** RF-1 a RF-8 tienen evidencia en verde en la verificación
+automatizada y en dos navegadores móviles emulados, y la documentación de cierre
+está actualizada. El escaneo óptico del QR fue verificado por el usuario en
+celulares físicos (2026-12-19).

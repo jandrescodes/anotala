@@ -1,6 +1,6 @@
 # Spec 009 — Prácticas web modernas en la interfaz
 
-**Estado:** cumplida (1.8.0; tag pendiente)
+**Estado:** cumplida (1.8.0)
 
 ## Contexto y objetivo
 

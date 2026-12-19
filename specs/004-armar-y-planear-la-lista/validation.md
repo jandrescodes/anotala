@@ -79,14 +79,14 @@ Ninguno sin evidencia automatizada. Dos matices:
 
 - **RF-27**: el aviso tras editar un precio y tras borrar un ítem se verifica por construcción (getter reactivo de
   `items`), no con un test propio.
-- **RF-5, arrastre táctil**: verificado en Chromium emulado con eventos táctiles crudos; falta un celular real (ver
-  Notes).
+- **RF-5, arrastre táctil**: verificado en Chromium emulado con eventos táctiles crudos y, después, por el usuario en
+  celulares físicos (2026-12-19).
 
 ## Criterios de finalización
 
 - [x] RF-1 a RF-34 verificados con Pest (API y persistencia) y Playwright (capa de cliente).
 - [x] El orden manual y el presupuesto se sincronizan entre dos contextos (O "a reorder made by another client…", B "a
-  budget set on one device…"); en dos celulares reales queda pendiente.
+  budget set on one device…"); verificado también por el usuario en celulares físicos (2026-12-19).
 - [x] Reordenar funciona con arrastre táctil (emulado), con ratón y solo con teclado.
 - [x] La duplicación conserva orden y presupuesto; el texto exportado sigue el orden manual.
 - [x] Los ítems previos al despliegue se ven en el mismo orden tras la migración (PM).
@@ -97,7 +97,8 @@ Ninguno sin evidencia automatizada. Dos matices:
 ## Verdict
 
 **Spec cumplida.** Los 34 RF (con RF-2a, RF-4a y RF-8a) tienen evidencia automatizada en verde y los criterios de
-finalización están cumplidos. Falta, y es del bloque de cierre, la verificación manual en dos celulares reales.
+finalización están cumplidos. La verificación manual del bloque de cierre en celulares reales fue hecha por el usuario
+(2026-12-19).
 
 ## Notes
 
@@ -105,10 +106,10 @@ finalización están cumplidos. Falta, y es del bloque de cierre, la verificaci�
   completas de `npx playwright test` y pasó cada vez que se corrió aislada (3 de 3) y en las otras 4 completas. No se
   investigó la causa; no toca código de esta feature (simula un 429 sobre `POST /items`).
 - Migración de `position` (ventana de `ROW_NUMBER` en MySQL/MariaDB): probada con `ItemPositionMigrationTest` en MySQL;
-  aún sin aplicar en producción (MariaDB 11.8).
+  ya aplicada en producción (MariaDB 11.8; ver `docs/deploy.md`).
 - **Dos teléfonos emulados**: la verificación con dos navegadores no usó Firefox porque el instalado (1553) no
   corresponde al Playwright del proyecto (1538); fueron dos instancias de Chromium con perfiles móviles distintos.
-  Complementa, no sustituye, la comprobación en celulares reales del cierre.
+  Complementa la comprobación en celulares físicos del cierre, que el usuario hizo (2026-12-19).
 - La BD de desarrollo necesitó `php artisan migrate` tras añadir las migraciones; producción también lo necesita tras el
   despliegue.
 
