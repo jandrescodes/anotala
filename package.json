@@ -10,13 +10,13 @@
     },
     "devDependencies": {
         "@axe-core/playwright": "4.14.1",
-        "@playwright/test": "1.66.0",
+        "@playwright/test": "1.66.1",
         "@tailwindcss/vite": "4.3.5",
         "axios": "1.22.0",
         "concurrently": "10.1.0",
         "laravel-vite-plugin": "3.2.1",
         "tailwindcss": "4.3.5",
-        "vite": "8.4.3"
+        "vite": "8.4.5"
     },
     "dependencies": {
         "@alpinejs/sort": "3.17.6",
