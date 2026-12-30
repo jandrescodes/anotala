@@ -12,10 +12,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Mayores que Laravel 13 todavía no recomienda.
     ignore:
-      # Pint >=1.30.5 exige PHP 8.3; el proyecto sigue en 8.2.
-      - dependency-name: laravel/pint
-        versions: [">=1.30.5"]
+      - dependency-name: pestphp/pest
+        versions: [">=5"]
+      - dependency-name: pestphp/pest-plugin-laravel
+        versions: [">=5"]
+      - dependency-name: phpunit/phpunit
+        versions: [">=13"]
     groups:
       composer-minor-patch:
         update-types: [minor, patch]
