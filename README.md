@@ -96,9 +96,9 @@ y [`docs/deploy.md`](docs/deploy.md).
 
 ## Requisitos
 
-- PHP **8.2**
+- PHP **8.2** o superior (las dependencias se resuelven contra 8.2, la versión del CI y de producción)
 - MySQL
-- Composer
+- Composer **2.10** o superior
 - Node.js 26 (LTS) con **pnpm** (se activa con `corepack enable pnpm`; la versión la fija `packageManager`)
 
 ## Instalación
@@ -138,7 +138,7 @@ Los tests de API corren contra **MySQL**, no SQLite: copia
 `.env.testing.example` a `.env.testing`, crea la BD `shopping_list_testing` y
 ejecuta `pnpm exec playwright install chromium` la primera vez.
 
-> El entorno usa PHP 8.2, que fija el techo de herramientas: Pest 4 y
+> El proyecto apunta a PHP 8.2, que fija el techo de herramientas: Pest 4 y
 > `pest-plugin-browser` exigen PHP 8.3+, así que los tests de la capa de cliente
 > corren con Playwright directo, fuera de la suite de Pest.
 

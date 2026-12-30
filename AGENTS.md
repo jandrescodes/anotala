@@ -42,10 +42,15 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
 
 > `laravel/pint` queda en `<=1.30.4` (`ignore` en `.github/dependabot.yml`): desde 1.30.5
 > exige PHP 8.3. Retirar la regla al subir de PHP. Por lo mismo, `composer.json` ignora
-> el advisory PKSA-dsy9-9bhh-pkx6 de Pint (arreglado en 1.32.2): quitarlo en ese momento.
+> el advisory PKSA-dsy9-9bhh-pkx6 de Pint (arreglado en 1.32.2) en
+> `config.policy.advisories.ignore-id`: quitarlo en ese momento. `config.policy`
+> exige Composer 2.10+; con uno anterior `composer audit` falla por ese aviso.
 
-> PHP 8.2 (XAMPP) fija el techo: Pest 4 y `pest-plugin-browser` exigen 8.3+, así
-> que los tests de navegador van con Playwright directo, no dentro de Pest.
+> El proyecto sigue en PHP 8.2 (CI y producción) aunque el PHP local sea más
+> nuevo: `config.platform.php` en `composer.json` hace que Composer resuelva
+> contra 8.2. No lo quites ni lo subas sin subir a la vez CI, deploy y hosting.
+> Por lo mismo, Pest 4 y `pest-plugin-browser` (8.3+) quedan fuera y los tests
+> de navegador van con Playwright directo, no dentro de Pest.
 
 ## Estilo y convenciones
 

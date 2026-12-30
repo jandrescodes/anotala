@@ -148,20 +148,20 @@
   violaciones).
   → `specs/010-validaciones-de-formularios/`
 
+- **Parche de dependencias** — versión **1.9.2** (2026-12-30): cierra los
+  avisos de `composer audit` y fija la plataforma de Composer en PHP 8.2. Sin
+  spec (sin cambio de comportamiento).
+
 ## Siguiente 🔜
 
-Sin feature en curso.
+- **Subir a PHP 8.4 y Laravel 13** — especificación en preparación. Se aplican
+  solo las novedades que aporten a la app; lo que exija colas, WebSockets o
+  procesos persistentes queda fuera. El corte en producción admite una
+  interrupción breve, con vuelta atrás a la 1.9.2 sobre PHP 8.2.
 
 ## Backlog / ideas 💡
 
-Por orden de valor. Todas caben en el hosting compartido sin colas ni procesos
-persistentes.
-
-- **Subir de PHP 8.2** — PHP 8.2 pierde el soporte de seguridad el 31-dic-2026
-  y Laravel 12 recibe parches hasta el 24-feb-2027. Exige cambiar antes la
-  constitución y hacer una spec; liberaría el pin de Pint (y quitar el aviso
-  ignorado en `composer.json`) y permitiría Pest 4. Hostinger ya ofrece 8.3 a
-  8.5.
+Sin ideas pendientes.
 
 Descartado a propósito (no recomendado para una lista familiar en hosting
 compartido): categorías de ítems, historial de compras, notificaciones push y

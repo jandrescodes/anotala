@@ -7,6 +7,20 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-30
+
+### Seguridad
+
+- `egulias/email-validator` 4.0.7, `league/commonmark` 2.12.2, `nesbot/carbon`
+  3.17.0 y `nette/utils` 4.1.7 cierran los avisos nuevos de `composer audit`.
+
+### Cambiado
+
+- `composer.json` fija la plataforma en PHP 8.2 para que no entren paquetes que
+  exijan una versión superior a la del servidor.
+- El aviso ignorado de Pint pasa del bloque obsoleto `config.audit` a
+  `config.policy`.
+
 ## [1.9.1] - 2026-12-19
 
 ### Seguridad
@@ -520,7 +534,8 @@ compartida" (spec, plan, tareas y validación en `specs/001-lista-compras-famili
   `users`/`sessions`/`password_reset_tokens`/`personal_access_tokens`/`jobs`,
   dependencia `laravel/sanctum` y ruta `GET /user` (RF-30).
 
-[Unreleased]: https://github.com/jandrescodes/anotala/compare/1.9.1...HEAD
+[Unreleased]: https://github.com/jandrescodes/anotala/compare/1.9.2...HEAD
+[1.9.2]: https://github.com/jandrescodes/anotala/compare/1.9.1...1.9.2
 [1.9.1]: https://github.com/jandrescodes/anotala/compare/1.9.0...1.9.1
 [1.9.0]: https://github.com/jandrescodes/anotala/compare/1.8.0...1.9.0
 [1.6.1]: https://github.com/jandrescodes/anotala/compare/1.6.0...1.6.1
