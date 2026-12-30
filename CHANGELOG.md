@@ -7,6 +7,14 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-30
+
+### Corregido
+
+- `lists:purge-inactive` solo acepta un número entero de meses, 1 o más: con `0`
+  o un texto habría borrado todas las listas. Además recorre las listas por id,
+  así no se salta ninguna cuando hay más de un bloque.
+
 ## [1.9.2] - 2026-12-30
 
 ### Seguridad
@@ -534,7 +542,8 @@ compartida" (spec, plan, tareas y validación en `specs/001-lista-compras-famili
   `users`/`sessions`/`password_reset_tokens`/`personal_access_tokens`/`jobs`,
   dependencia `laravel/sanctum` y ruta `GET /user` (RF-30).
 
-[Unreleased]: https://github.com/jandrescodes/anotala/compare/1.9.2...HEAD
+[Unreleased]: https://github.com/jandrescodes/anotala/compare/1.9.3...HEAD
+[1.9.3]: https://github.com/jandrescodes/anotala/compare/1.9.2...1.9.3
 [1.9.2]: https://github.com/jandrescodes/anotala/compare/1.9.1...1.9.2
 [1.9.1]: https://github.com/jandrescodes/anotala/compare/1.9.0...1.9.1
 [1.9.0]: https://github.com/jandrescodes/anotala/compare/1.8.0...1.9.0

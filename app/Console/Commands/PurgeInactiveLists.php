@@ -19,18 +19,22 @@ class PurgeInactiveLists extends Command
 
     public function handle(): int
     {
-        $months = config('shopping_list.inactive_months');
+        $configured = config('shopping_list.inactive_months');
 
-        if (blank($months)) {
-            $this->error('Indica SHOPPING_LIST_INACTIVE_MONTHS con el periodo en meses (p. ej. 12).');
+        // Con 0 o un texto el corte sería "ahora" y se borrarían todas las listas.
+        // El booleano se descarta aparte porque `true` pasaría como 1.
+        $months = is_bool($configured) ? false : filter_var($configured, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($months === false) {
+            $this->error('Indica SHOPPING_LIST_INACTIVE_MONTHS con un número entero de meses, 1 o más (p. ej. 12).');
 
             return self::FAILURE;
         }
 
-        $cutoff = now()->subMonths((int) $months);
+        $cutoff = now()->subMonths($months);
         $count = 0;
 
-        ShoppingList::query()->inactiveSince($cutoff)->each(function (ShoppingList $list) use (&$count) {
+        ShoppingList::query()->inactiveSince($cutoff)->eachById(function (ShoppingList $list) use (&$count) {
             $list->deleteWithItems();
             $count++;
         });

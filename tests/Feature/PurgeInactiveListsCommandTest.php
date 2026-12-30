@@ -82,3 +82,35 @@ it('reports zero and succeeds when there are no abandoned lists', function () {
         ->expectsOutputToContain('Listas purgadas: 0')
         ->assertExitCode(0);
 });
+
+it('aborts without deleting anything when the period is not a positive integer', function (mixed $months) {
+    config(['shopping_list.inactive_months' => $months]);
+
+    $list = ShoppingList::factory()->create();
+    ShoppingList::whereKey($list->id)->update(['updated_at' => now()->subYears(5)]);
+
+    $this->artisan('lists:purge-inactive')
+        ->expectsOutputToContain('SHOPPING_LIST_INACTIVE_MONTHS')
+        ->assertExitCode(1);
+
+    expect(ShoppingList::whereKey($list->id)->exists())->toBeTrue();
+})->with([
+    'zero' => '0',
+    'negative' => '-3',
+    'text' => 'doce',
+    'decimal' => '1.5',
+    'boolean' => true,
+]);
+
+it('purges every abandoned list even when there are more than one chunk', function () {
+    config(['shopping_list.inactive_months' => 1]);
+
+    ShoppingList::factory()->count(1001)->create();
+    ShoppingList::query()->update(['updated_at' => now()->subMonths(2)]);
+
+    $this->artisan('lists:purge-inactive')
+        ->expectsOutputToContain('Listas purgadas: 1001')
+        ->assertExitCode(0);
+
+    expect(ShoppingList::count())->toBe(0);
+});
