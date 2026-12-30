@@ -86,10 +86,15 @@
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
         },
-        "audit": {
-            "ignore": {
-                "PKSA-dsy9-9bhh-pkx6": "laravel/pint solo corre en desarrollo y CI sobre código propio y no se despliega; el arreglo (1.32.2) exige PHP 8.3. Retirar al subir de PHP."
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-dsy9-9bhh-pkx6": "laravel/pint solo corre en desarrollo y CI sobre código propio y no se despliega; el arreglo (1.32.2) exige PHP 8.3. Retirar al subir de PHP."
+                }
             }
+        },
+        "platform": {
+            "php": "8.2.29"
         }
     },
     "minimum-stability": "stable",
