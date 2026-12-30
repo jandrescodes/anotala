@@ -371,7 +371,7 @@ Menú de opciones → "Duplicar lista" → Copia con los ítems en el orden de l
 El responsable del hogar libera las listas que nadie usa sin tener que borrarlas a mano.
 
 ```text
-Ejecutar el purge → [¿periodo configurado?] —no→ aborta con error
+Ejecutar el purge → [¿periodo entero ≥ 1?] —no→ aborta con error
                             │ sí
                             ▼
       Listas sin actividad en el periodo → Borrado de lista e ítems → Reporte de listas purgadas
@@ -674,7 +674,7 @@ Applies to every journey:
 - Total pendiente igual al presupuesto — no cuenta como exceso, no hay aviso.
 - Presupuesto fijado y ningún ítem pendiente con precio — se muestra solo el presupuesto, sin aviso.
 - Cambiar la moneda de la lista — el monto del presupuesto se conserva sin convertirlo.
-- El purge se ejecuta sin periodo de inactividad configurado — aborta con error y no borra nada.
+- El purge se ejecuta sin periodo de inactividad, o con uno que no es un entero de 1 o más — aborta con error y no borra nada.
 - El servidor rechaza una escritura con un error que no nombra ningún campo visible — se muestra solo el aviso global.
 - El servidor rechaza la edición de un ítem con un error que no nombra campo — el editor se cierra como antes y se muestra solo el aviso global.
 - El servidor rechaza el alta de un ítem — cada mensaje sale junto a su campo y los valores escritos se conservan.

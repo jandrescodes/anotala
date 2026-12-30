@@ -7,6 +7,20 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-30
+
+### Cambiado
+
+- La app corre sobre PHP 8.4 y Laravel 13; Pest 4 y PHPUnit 12. El
+  comportamiento visible y el contrato de la API no cambian.
+- Modelos, comandos y clave de ruta se declaran con atributos PHP.
+- Fuera de producción, un campo que la petición no declara responde 422.
+
+### Seguridad
+
+- La caché ya no deserializa objetos y la sesión se serializa en JSON.
+- `composer audit` queda sin avisos ignorados.
+
 ## [1.9.3] - 2026-12-30
 
 ### Corregido
@@ -542,7 +556,8 @@ compartida" (spec, plan, tareas y validación en `specs/001-lista-compras-famili
   `users`/`sessions`/`password_reset_tokens`/`personal_access_tokens`/`jobs`,
   dependencia `laravel/sanctum` y ruta `GET /user` (RF-30).
 
-[Unreleased]: https://github.com/jandrescodes/anotala/compare/1.9.3...HEAD
+[Unreleased]: https://github.com/jandrescodes/anotala/compare/1.10.0...HEAD
+[1.10.0]: https://github.com/jandrescodes/anotala/compare/1.9.3...1.10.0
 [1.9.3]: https://github.com/jandrescodes/anotala/compare/1.9.2...1.9.3
 [1.9.2]: https://github.com/jandrescodes/anotala/compare/1.9.1...1.9.2
 [1.9.1]: https://github.com/jandrescodes/anotala/compare/1.9.0...1.9.1

@@ -3,7 +3,7 @@
 Principios innegociables. Toda spec, plan y tarea debe cumplirlos. La numeración
 es estable: specs y planes la citan.
 
-1. **Stack fijo**: PHP 8.2, Laravel 12, MySQL; Blade + Alpine.js como PWA. Sin
+1. **Stack fijo**: PHP 8.4, Laravel 13, MySQL; Blade + Alpine.js como PWA. Sin
    dependencias de runtime nuevas sin justificarlas en el plan.
 2. **La spec manda**: nada se implementa si no está en la spec activa. Si falta una
    decisión, se detiene el trabajo y se pregunta.

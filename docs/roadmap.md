@@ -93,8 +93,8 @@
 - **Limpieza de listas abandonadas** — feature completa (T0-T3 + cierre),
   versión **1.6.0** (2026-11-01). Añade el comando `lists:purge-inactive` que borra físicamente las listas sin uso ni
   modificación durante el periodo configurado (`SHOPPING_LIST_INACTIVE_MONTHS`),
-  abortando si no está; lo ejecuta el cron de hPanel ya verificado (uid
-  `fGLEKPsN2B`, `0 3 * * *`). Validada RF por RF en
+  abortando si no está o no es un entero de 1 o más; lo ejecuta el cron de hPanel ya verificado (uid
+  `GHpcsHF10N`, `0 3 * * *`). Validada RF por RF en
   `specs/006-limpieza-de-listas-abandonadas/validation.md` (veredicto: spec
   cumplida; 274 Pest y `pint --test` en verde).
   → `specs/006-limpieza-de-listas-abandonadas/`
@@ -152,12 +152,18 @@
   avisos de `composer audit` y fija la plataforma de Composer en PHP 8.2. Sin
   spec (sin cambio de comportamiento).
 
+- **Corrección de la purga de listas** — versión **1.9.3** (2026-12-30): exige un
+  periodo entero de 1 o más antes de borrar.
+
+- **PHP 8.4 y Laravel 13** — feature completa (T1-T14 + cierre), versión
+  **1.10.0** (2026-12-30). Pest 4 y
+  PHPUnit 12, atributos PHP, caché y sesión endurecidas, sin cambio de
+  comportamiento. Validada en `specs/011-php-84-y-laravel-13/validation.md`.
+  → `specs/011-php-84-y-laravel-13/`
+
 ## Siguiente 🔜
 
-- **Subir a PHP 8.4 y Laravel 13** — especificación en preparación. Se aplican
-  solo las novedades que aporten a la app; lo que exija colas, WebSockets o
-  procesos persistentes queda fuera. El corte en producción admite una
-  interrupción breve, con vuelta atrás a la 1.9.2 sobre PHP 8.2.
+Sin feature en curso.
 
 ## Backlog / ideas 💡
 

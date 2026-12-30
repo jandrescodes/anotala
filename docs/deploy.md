@@ -2,7 +2,7 @@
 
 Destino: **hosting compartido Premium de Hostinger** (sin procesos persistentes,
 sin colas ni scheduler propio; solo el cron de hPanel de las listas
-abandonadas). PHP 8.2, MySQL.
+abandonadas). PHP 8.4, MySQL.
 
 El despliegue lo hace el workflow **`.github/workflows/deploy.yml`**: construye
 en el runner de GitHub Actions y sube los archivos **por `rsync` sobre SSH**. El
@@ -26,7 +26,7 @@ para los otros proyectos — solo cambia la ruta).
 | Dominio                 | subdominio `*.hostingersite.com` creado para el proyecto |
 | `HOSTINGER_APP_PATH`    | `/home/<cuenta>/domains/<dominio>/app`                   |
 | Document root del sitio | `app/public` (se fija en hPanel, ver abajo)              |
-| PHP                     | 8.2 (fijado; pdo_mysql, mbstring, bcmath, intl, gd OK)   |
+| PHP                     | 8.4 (fijado; pdo_mysql, mbstring, bcmath, intl, gd)      |
 | BD / usuario            | `<cuenta>_shopping_list` / `<cuenta>_shopping`           |
 | Host / puerto BD        | `localhost` / `3306`                                     |
 
@@ -59,7 +59,7 @@ servidor (paso 4). No se versiona ni se guarda como secreto de GitHub.
       `.git/`, `.github/`, `docs/`, `specs/`, `tests/`, `node_modules/`, `.env*`,
       `/storage/`, `playwright.config.js`, `phpunit.xml`. **`vendor/` y
       `public/build/` sí se suben** (ya construidos).
-    - Por SSH en el servidor: `php artisan migrate --force`, `config:cache`,
+    - Por SSH en el servidor: `/opt/alt/php84/usr/bin/php artisan migrate --force`, `config:cache`,
       `route:cache`, `view:cache`, `optimize`.
     - Health check: `GET https://$HOSTINGER_DOMAIN/up` (endpoint de salud de
       Laravel), 6 reintentos.
@@ -103,7 +103,7 @@ ssh-keygen -t ed25519 -C "deploy-shopping-list" -f deploy_key -N ""
 
 ## Preparación del servidor (una sola vez)
 
-Ya hecho vía API de Hostinger: sitio creado, PHP fijado en 8.2, BD + usuario
+Ya hecho vía API de Hostinger: sitio creado, PHP fijado en 8.4, BD + usuario
 creados. Queda:
 
 1. **Acceso SSH** ya activo en la cuenta (se usa el mismo de los otros sitios).
@@ -136,7 +136,7 @@ creados. Queda:
     ```bash
     cd "$D"/app
     cp .env.production.example .env
-    php artisan key:generate
+    /opt/alt/php84/usr/bin/php artisan key:generate
     # editar .env: APP_URL, DB_DATABASE, DB_USERNAME, DB_PASSWORD,
     # SHOPPING_LIST_INACTIVE_MONTHS
     ```
@@ -152,7 +152,7 @@ creados. Queda:
 
 6. **Primer despliegue**: lanzar el workflow (`workflow_dispatch`). La tabla
    `cache` que necesita `CACHE_STORE=database` la crea `php artisan migrate`
-   (migración por defecto de Laravel 12).
+   (migración por defecto de Laravel).
 
 ## Despliegue manual (fallback, sin CI)
 
@@ -168,8 +168,8 @@ rsync -az --delete \
   --exclude='phpunit.xml' --exclude='/AGENTS.md' --exclude='/CLAUDE.md' \
   --exclude='/README.md' --exclude='/CHANGELOG.md' \
   ./ <user>@<host>:<APP_PATH>/
-ssh -p 65002 <user>@<host> "cd <APP_PATH> && php artisan migrate --force && \
-  php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan optimize"
+ssh -p 65002 <user>@<host> "cd <APP_PATH> && /opt/alt/php84/usr/bin/php artisan migrate --force && \
+  /opt/alt/php84/usr/bin/php artisan config:cache && /opt/alt/php84/usr/bin/php artisan route:cache && /opt/alt/php84/usr/bin/php artisan view:cache && /opt/alt/php84/usr/bin/php artisan optimize"
 ```
 
 ## Mantenimiento
@@ -182,7 +182,7 @@ mantenimiento se ejecutan fuera de ella.
 Las lápidas de ítems borrados (`deleted_at` no nulo) **no se purgan solas**. Cada cierto tiempo:
 
 ```bash
-php artisan items:purge-tombstones --before=$(date -d '3 months ago' +%F)
+/opt/alt/php84/usr/bin/php artisan items:purge-tombstones --before=$(date -d '3 months ago' +%F)
 ```
 
 Borra físicamente (`forceDelete`) las lápidas anteriores a esa fecha y reporta el
@@ -190,13 +190,30 @@ conteo. Sin `--before` aborta.
 
 ### Listas abandonadas — cron de hPanel
 
-`php artisan lists:purge-inactive` borra físicamente las listas sin uso ni
+`/opt/alt/php84/usr/bin/php artisan lists:purge-inactive` borra físicamente las listas sin uso ni
 modificación durante `SHOPPING_LIST_INACTIVE_MONTHS` (meses, en el `.env` del
-servidor) junto con todos sus ítems, y reporta el conteo; sin ese valor aborta
-con error. Corre en el job de hPanel ya creado: uid `fGLEKPsN2B`, schedule
-`0 3 * * *`, comando `php <ruta-del-artisan>/lists:purge-inactive`. Si cambias
-el valor en el `.env`, recalcula la config con `php artisan config:cache` (el
+servidor) junto con todos sus ítems, y reporta el conteo; si ese valor falta o
+no es un entero de 1 o más, aborta con error sin borrar nada. Corre en el job de hPanel ya creado: uid `GHpcsHF10N`, schedule
+`0 3 * * *`, comando `/opt/alt/php84/usr/bin/php <APP_PATH>/artisan lists:purge-inactive`. Si cambias
+el valor en el `.env`, recalcula la config con `/opt/alt/php84/usr/bin/php artisan config:cache` (el
 deploy la cachea, pero un cambio manual no).
+
+## Cambio de versión de PHP
+
+1. Anota la versión de PHP del sitio en hPanel y el comando del cron.
+2. Cambia el sitio a la versión nueva **con la versión anterior de la app aún
+   desplegada** y comprueba `/up`, `/` y una lista existente.
+3. Publica el release: el workflow despliega con el binario nuevo.
+4. Si el cron apunta a un binario de una versión fija, actualízalo.
+5. Comprueba `/up`, la lista anotada, una escritura y la PWA instalada.
+
+**Vuelta atrás:** primero despliega la versión anterior sin tocar PHP
+(`gh workflow run deploy.yml --ref <tag> -f ref=<tag>`). Solo si el fallo es de
+PHP, baja además la versión del sitio y devuelve el cron al binario de antes. No
+hay migraciones que revertir.
+
+El `php` de consola del servidor no es el del sitio: en SSH y en el cron usa
+siempre `/opt/alt/php84/usr/bin/php`.
 
 ## Verificación post-despliegue (manual)
 
@@ -219,9 +236,9 @@ deploy la cachea, pero un cambio manual no).
       ≤ 5 s; fijar un presupuesto y ver el aviso al pasarse.
 - [x] `GET /robots.txt` contiene `Disallow: /l/`; `GET /l/{slug}` responde con
       `X-Robots-Tag: noindex, nofollow`.
-- [x] `php artisan lists:purge-inactive` responde `Listas purgadas: 0` (o un
+- [x] `/opt/alt/php84/usr/bin/php artisan lists:purge-inactive` responde `Listas purgadas: 0` (o un
       conteo) sin el error de `SHOPPING_LIST_INACTIVE_MONTHS`; el job
-      `fGLEKPsN2B` sigue activo en hPanel → Cron Jobs.
+      `GHpcsHF10N` sigue activo en hPanel → Cron Jobs.
 
 ## Renombrar la app con la PWA ya instalada
 

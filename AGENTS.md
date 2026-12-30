@@ -2,7 +2,7 @@
 
 ## Proyecto
 
-PWA de listas compartidas (compras, tareas y lo que se necesite). API REST en Laravel 12 + MySQL;
+PWA de listas compartidas (compras, tareas y lo que se necesite). API REST en Laravel 13 + MySQL;
 frontend Blade + Alpine.js instalable como PWA (manifest + service worker).
 Sincronización entre dispositivos por polling HTTP (sin WebSockets), para poder
 correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
@@ -11,7 +11,7 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
 ## Comandos
 
 - Ejecutar: `php artisan serve`
-- Tests API/persistencia: `php artisan test` (Pest 3.8). Corren contra MySQL,
+- Tests API/persistencia: `php artisan test` (Pest 4). Corren contra MySQL,
   no SQLite: copiar `.env.testing.example` a `.env.testing` y crear la BD
   `shopping_list_testing` una vez. Se usa MySQL para ejercitar los row locks
   de `App\Support\ListVersion` y los tipos/largos de columna reales.
@@ -33,6 +33,9 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
   páginas 500 y 503 no tienen ruta en el server e2e, así que renderiza su Blade
   con `artisan tinker` (fuerza los assets compilados, ignora `public/hot`).
   Primera vez: `pnpm exec playwright install chromium`.
+- No corras Pest y Playwright a la vez: comparten la BD `shopping_list_testing`
+  y el `migrate:fresh` del server e2e borra las tablas bajo los tests. Una
+  corrida y luego la otra.
 - Análisis estático: `vendor/bin/phpstan analyse` (Larastan nivel 5, sin
   baseline; corre en CI). Corrige la causa (PHPDoc genéricos como
   `HasMany<Item, $this>`, `@mixin` en los Resources), no ignores el error.
@@ -40,26 +43,54 @@ correr en el hosting compartido Premium de Hostinger. Sin cuentas de usuario: el
   registra comando de Artisan en este repo)
 - Assets: `pnpm run build`
 
-> `laravel/pint` queda en `<=1.30.4` (`ignore` en `.github/dependabot.yml`): desde 1.30.5
-> exige PHP 8.3. Retirar la regla al subir de PHP. Por lo mismo, `composer.json` ignora
-> el advisory PKSA-dsy9-9bhh-pkx6 de Pint (arreglado en 1.32.2) en
-> `config.policy.advisories.ignore-id`: quitarlo en ese momento. `config.policy`
-> exige Composer 2.10+; con uno anterior `composer audit` falla por ese aviso.
+> `config.platform.php` en `composer.json` hace que Composer resuelva contra la
+> versión de PHP de producción aunque la local sea más nueva. No lo quites ni lo
+> subas sin subir a la vez CI, deploy y hosting. Se usa Composer 2.10+. Para
+> actualizar el global en local (XAMPP), `sudo` no tiene ese PHP en su `PATH`:
+> `sudo /opt/lampp/bin/php /usr/local/bin/composer self-update`.
 
-> El proyecto sigue en PHP 8.2 (CI y producción) aunque el PHP local sea más
-> nuevo: `config.platform.php` en `composer.json` hace que Composer resuelva
-> contra 8.2. No lo quites ni lo subas sin subir a la vez CI, deploy y hosting.
-> Por lo mismo, Pest 4 y `pest-plugin-browser` (8.3+) quedan fuera y los tests
-> de navegador van con Playwright directo, no dentro de Pest.
+> En el servidor, el `php` de consola no es el del sitio: en SSH y en el cron se
+> usa `/opt/alt/php84/usr/bin/php`.
+
+> Las dependencias siguen la versión mayor que recomienda Laravel (esqueleto y
+> guía de actualización): Pest 4 y PHPUnit 12, aunque existan Pest 5 y PHPUnit 13.
+> Los tests de navegador van con Playwright directo, no dentro de Pest.
+
+## Novedades de Laravel 13
+
+| Novedad | Estado | Motivo |
+| --- | --- | --- |
+| `cache.serializable_classes = false` | Aplicada | La caché solo guarda contadores |
+| Sesión serializada en `json` | Aplicada | La sesión no guarda objetos |
+| `PreventRequestForgery` | Activa por defecto | No hay rutas web de escritura |
+| Atributos PHP (`#[Fillable]`, `#[Signature]`, `#[Description]`, `#[RouteKey]`) | Aplicados | Configuración junto a la clase |
+| `FormRequest::failOnUnknownFields` | Aplicada fuera de producción | Detecta campos sobrantes sin cambiar el contrato en producción |
+| `#[Refreshes]`, `#[Touches]` | Descartada | Añaden consultas o escrituras duplicadas |
+| `#[Middleware]` en controladores | Descartada | Los límites de peticiones se ven juntos en las rutas |
+| `#[StopOnFirstFailure]` | Descartada | Rompería los errores por campo |
+| Recursos JSON:API | Descartada | Rompería el contrato de la API |
+| SDK de IA y búsqueda vectorial | Descartada | Dependencia de ejecución nueva; pide PostgreSQL |
+| Enrutado de colas | Descartada | No hay colas |
+| `Cache::touch` | Descartada | No hay uso |
+
+Mayores no adoptadas (Dependabot las ignora; revisar cuando Laravel las
+recomiende):
+
+| Paquete | Se queda en | Motivo |
+| --- | --- | --- |
+| `pestphp/pest` y `pest-plugin-laravel` 5 | 4 | La guía de actualización de Laravel 13 recomienda Pest 4 |
+| `phpunit/phpunit` 13 | 12 | El esqueleto de Laravel 13 recomienda PHPUnit 12 |
 
 ## Estilo y convenciones
 
-- PHP 8.2, Laravel 12. `snake_case` en BD, `camelCase` en Eloquent/PHP.
+- PHP 8.4, Laravel 13. `snake_case` en BD, `camelCase` en Eloquent/PHP.
 - Todo el código en inglés: variables, métodos, funciones, clases, campos de
   BD, rutas y nombres de test. El español se limita a los textos visibles de
   las vistas Blade y a `lang/es/`. La documentación (`docs/`, `specs/`) también
   en español.
-- Validación de entradas con Form Requests.
+- Validación de entradas con Form Requests. Fuera de producción rechazan con 422
+  cualquier campo que no esté en `rules()`: el cliente y los datos que siembran
+  los tests solo envían campos declarados.
 - URLs públicas de una lista por `slug`, nunca por `id`.
 - Interfaz mobile-first que también funciona en desktop: en `md+` el contenido
   va en una card centrada con barra de marca encima (`layout.blade.php`). El
@@ -323,7 +354,7 @@ documento derivado de los artefactos, tras aprobar una propuesta.
 
 - **Numeración `specs/NNN`**: contador propio de `specs/`, tres dígitos,
   monótono, sin reutilizar números borrados. Empieza en `001`; la próxima
-  feature es `011`. No es el ordinal del roadmap ni un RF histórico.
+  feature es `012`. No es el ordinal del roadmap ni un RF histórico.
 - Docs profile: lite
 - **Verificación como puerta**: ninguna tarea se marca `[x]` sin
   `php artisan test` en verde y, si tocó `resources/js/`, también

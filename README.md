@@ -9,11 +9,11 @@
 
 [![CI](https://github.com/jandrescodes/anotala/actions/workflows/ci.yml/badge.svg)](https://github.com/jandrescodes/anotala/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/jandrescodes/anotala?label=versi%C3%B3n)](https://github.com/jandrescodes/anotala/releases)
-![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-instalable-5A0FC8?logo=pwa&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-Pest%203.8%20%2B%20Playwright-25A162?logo=pest&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-Pest%204%20%2B%20Playwright-25A162?logo=pest&logoColor=white)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
 [Características](#características) ·
@@ -87,16 +87,16 @@ y [`docs/deploy.md`](docs/deploy.md).
 
 | Capa         | Tecnología                                         |
 | ------------ | -------------------------------------------------- |
-| Backend      | PHP 8.2, Laravel 12, API REST                      |
+| Backend      | PHP 8.4, Laravel 13, API REST                      |
 | Persistencia | MySQL vía Eloquent                                 |
 | Frontend     | Blade + Alpine.js + `qrcode`, empaquetado con Vite |
 | PWA          | `manifest.json` + service worker (`sw.js`)         |
 | Sync         | Polling HTTP con cursor opaco                      |
-| Tests        | Pest 3.8 (API), Playwright + axe-core (cliente)    |
+| Tests        | Pest 4 (API), Playwright + axe-core (cliente)    |
 
 ## Requisitos
 
-- PHP **8.2** o superior (las dependencias se resuelven contra 8.2, la versión del CI y de producción)
+- PHP **8.4.1** o superior
 - MySQL
 - Composer **2.10** o superior
 - Node.js 26 (LTS) con **pnpm** (se activa con `corepack enable pnpm`; la versión la fija `packageManager`)
@@ -126,21 +126,17 @@ La app queda en `http://localhost:8000`.
 | Acción                  | Comando                                                                       |
 | ----------------------- | ----------------------------------------------------------------------------- |
 | Servidor de desarrollo  | `php artisan serve`                                                           |
-| Tests API/persistencia  | `php artisan test` (Pest 3.8)                                                 |
+| Tests API/persistencia  | `php artisan test` (Pest 4)                                                   |
 | Tests de navegador      | `pnpm exec playwright test`                                                   |
 | Lint/formato            | `vendor/bin/pint`                                                             |
 | Análisis estático       | `vendor/bin/phpstan analyse` (Larastan, nivel 5)                              |
 | Compilar assets         | `pnpm run build`                                                              |
 | Purgar lápidas          | `php artisan items:purge-tombstones --before=<fecha>`                         |
-| Purgar listas inactivas | `php artisan lists:purge-inactive` (requiere `SHOPPING_LIST_INACTIVE_MONTHS`) |
+| Purgar listas inactivas | `php artisan lists:purge-inactive` (requiere `SHOPPING_LIST_INACTIVE_MONTHS`, entero de 1 o más) |
 
 Los tests de API corren contra **MySQL**, no SQLite: copia
 `.env.testing.example` a `.env.testing`, crea la BD `shopping_list_testing` y
 ejecuta `pnpm exec playwright install chromium` la primera vez.
-
-> El proyecto apunta a PHP 8.2, que fija el techo de herramientas: Pest 4 y
-> `pest-plugin-browser` exigen PHP 8.3+, así que los tests de la capa de cliente
-> corren con Playwright directo, fuera de la suite de Pest.
 
 ## Estructura
 
