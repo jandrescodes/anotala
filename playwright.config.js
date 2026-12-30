@@ -1,9 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Browser-level tests for the client layer (RF-6, RF-21, RF-22, RF-23, RF-25,
-// RF-26, RF-27, RF-32). Run with `pnpm exec playwright test`, separately from
-// `php artisan test` -- Pest 4 / pest-plugin-browser need PHP 8.3+ and the
-// environment is on 8.2 (constitution 1).
+// Browser-level tests for the client layer. Run with
+// `pnpm exec playwright test`, separately from `php artisan test`.
 //
 // The web server boots against the MySQL testing database defined in
 // .env.testing (copy .env.testing.example, create `shopping_list_testing`

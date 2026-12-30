@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\ShoppingList;
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /*
@@ -22,3 +24,14 @@ pest()->extend(TestCase::class)
     ->beforeEach(fn () => $this->withoutVite())
     ->afterEach(fn () => ShoppingList::$slugGenerator = null)
     ->in('Feature');
+
+/**
+ * El limitador se construye al arrancar la app con la caché en memoria de las
+ * pruebas; aquí se le pone el almacén `database`, que es el de producción.
+ */
+function useProductionRateLimitStore(): void
+{
+    $store = Cache::store('database');
+
+    (fn () => $this->cache = $store)->call(app(RateLimiter::class));
+}

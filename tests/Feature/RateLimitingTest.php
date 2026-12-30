@@ -1,6 +1,17 @@
 <?php
 
 use App\Models\ShoppingList;
+use Illuminate\Support\Facades\DB;
+
+beforeEach(fn () => useProductionRateLimitStore());
+
+it('counts requests in the production cache store', function () {
+    expect(DB::table('cache')->count())->toBe(0);
+
+    $this->postJson('/api/lists', ['name' => 'List'])->assertCreated();
+
+    expect(DB::table('cache')->count())->toBeGreaterThan(0);
+});
 
 it('throttles list creation at 10 per hour per IP', function () {
     foreach (range(1, 10) as $i) {
