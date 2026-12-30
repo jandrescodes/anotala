@@ -49,6 +49,9 @@ return [
 
     'encrypt' => env('SESSION_ENCRYPT', false),
 
+    // La sesión no guarda objetos; JSON evita deserializar PHP desde la cookie.
+    'serialization' => 'json',
+
     /*
     |--------------------------------------------------------------------------
     | Session File Location

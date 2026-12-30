@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Support\ItemOrdering;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,13 +16,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * @property string|null $slug null hasta que `creating` lo genera
  */
+#[Fillable(['name', 'currency', 'budget'])]
+#[RouteKey('slug')]
 class ShoppingList extends Model
 {
     use HasFactory;
 
     public const MAX_ACTIVE_ITEMS = 200;
-
-    protected $fillable = ['name', 'currency', 'budget'];
 
     protected $casts = [
         'budget' => 'decimal:2',
@@ -33,11 +35,6 @@ class ShoppingList extends Model
      * @var (callable(): string)|null
      */
     public static $slugGenerator = null;
-
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
-    }
 
     /**
      * @return HasMany<Item, $this>

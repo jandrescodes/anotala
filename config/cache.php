@@ -114,4 +114,8 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
 
+    // La caché solo guarda contadores de rate limiting: deserializar objetos
+    // queda prohibido para cerrar la vía de gadget chains si se filtra APP_KEY.
+    'serializable_classes' => false,
+
 ];

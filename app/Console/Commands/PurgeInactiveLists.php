@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\ShoppingList;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
@@ -11,12 +13,10 @@ use Illuminate\Console\Command;
  * their items. The Hostinger cron invokes it (constitution 5: the app keeps
  * no scheduler of its own).
  */
+#[Signature('lists:purge-inactive')]
+#[Description('Borra físicamente las listas inactivas (sin uso ni modificación durante el periodo configurado)')]
 class PurgeInactiveLists extends Command
 {
-    protected $signature = 'lists:purge-inactive';
-
-    protected $description = 'Borra físicamente las listas inactivas (sin uso ni modificación durante el periodo configurado)';
-
     public function handle(): int
     {
         $configured = config('shopping_list.inactive_months');

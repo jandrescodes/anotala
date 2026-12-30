@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Models\Item;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
@@ -13,12 +15,10 @@ use Illuminate\Console\Command;
  * scheduler/cron). This command is run by hand during maintenance once no
  * client still needs that delta.
  */
+#[Signature('items:purge-tombstones {--before= : Fecha límite; se borran las lápidas con deleted_at anterior}')]
+#[Description('Borra físicamente los ítems con borrado lógico anteriores a una fecha')]
 class PurgeTombstones extends Command
 {
-    protected $signature = 'items:purge-tombstones {--before= : Fecha límite; se borran las lápidas con deleted_at anterior}';
-
-    protected $description = 'Borra físicamente los ítems con borrado lógico anteriores a una fecha';
-
     public function handle(): int
     {
         $before = $this->option('before');

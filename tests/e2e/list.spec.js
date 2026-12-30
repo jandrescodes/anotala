@@ -115,7 +115,7 @@ test('adds an optional quantity and omits the quantity chip when blank (RF-26, R
 test('editing only the quantity sends a PATCH with just {quantity}', async ({ page, request }) => {
     const slug = await createList(request);
     await request.post(`/api/lists/${slug}/items`, {
-        data: { name: 'Te', quantity: '2', is_purchased: false },
+        data: { name: 'Te', quantity: '2' },
     });
 
     await page.goto(`/l/${slug}`);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,11 +12,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property int|null $position null hasta que `creating` lo asigna
  */
+#[Fillable(['name', 'quantity', 'price', 'added_by', 'is_purchased', 'position'])]
 class Item extends Model
 {
     use HasFactory, SoftDeletes;
-
-    protected $fillable = ['name', 'quantity', 'price', 'added_by', 'is_purchased', 'position'];
 
     protected $casts = [
         'is_purchased' => 'boolean',
